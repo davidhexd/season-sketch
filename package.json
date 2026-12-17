@@ -1,0 +1,9 @@
+{
+  "name": "season-sketch",
+  "private": true,
+  "description": "Turn your golf rounds into a hand-drawn page. `npm install` sets up the engine; then ./season-sketch build rounds.json --open",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "postinstall": "sh engine/install.sh"
+  }
+}

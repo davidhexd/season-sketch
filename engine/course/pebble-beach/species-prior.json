@@ -1,0 +1,76 @@
+{
+ "source": "GBIF.org occurrence search, CC0 1.0 and CC BY 4.0 records, 2026-12-15",
+ "records": 265,
+ "prior": [
+  {
+   "species": "Cupressus goveniana",
+   "family": "Cupressaceae",
+   "genus": "Cupressus",
+   "count": 78,
+   "gbifKey": 2684012
+  },
+  {
+   "species": "Cupressus macrocarpa",
+   "family": "Cupressaceae",
+   "genus": "Cupressus",
+   "count": 52,
+   "gbifKey": 2684070
+  },
+  {
+   "species": "Quercus agrifolia",
+   "family": "Fagaceae",
+   "genus": "Quercus",
+   "count": 35,
+   "gbifKey": 2880791
+  },
+  {
+   "species": "Pinus radiata",
+   "family": "Pinaceae",
+   "genus": "Pinus",
+   "count": 30,
+   "gbifKey": 5285727
+  },
+  {
+   "species": "Pinus muricata",
+   "family": "Pinaceae",
+   "genus": "Pinus",
+   "count": 21,
+   "gbifKey": 5285595
+  },
+  {
+   "species": "Chrysolepis chrysophylla",
+   "family": "Fagaceae",
+   "genus": "Chrysolepis",
+   "count": 17,
+   "gbifKey": 5333315
+  },
+  {
+   "species": "Sequoia sempervirens",
+   "family": "Cupressaceae",
+   "genus": "Sequoia",
+   "count": 7,
+   "gbifKey": 2683909
+  },
+  {
+   "species": "Salix lasiolepis",
+   "family": "Salicaceae",
+   "genus": "Salix",
+   "count": 4,
+   "gbifKey": 5372744
+  },
+  {
+   "species": "Populus trichocarpa",
+   "family": "Salicaceae",
+   "genus": "Populus",
+   "count": 3,
+   "gbifKey": 6362904
+  },
+  {
+   "species": "Salix scouleriana",
+   "family": "Salicaceae",
+   "genus": "Salix",
+   "count": 3,
+   "gbifKey": 7587287
+  }
+ ]
+}

@@ -1,0 +1,778 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/davidhexd/season-sketch/schema/rounds.schema.json",
+  "title": "Season Sketch rounds.json (format 2)",
+  "description": "One golfer's rounds in one file. Every format-1 file is a valid format-2 file. Unknown fields are errors, except keys starting with \"_\" (ignored; use them for notes or raw values you could not map) and \"$schema\". null means unknown, never zero: leave a field out rather than guessing. Coordinates are [latitude, longitude] in decimal degrees (WGS 84). Distances name their unit in the key (yards, meters, distance_m, distance_km). Rules the schema cannot express (R1-R9) are in docs/rounds.md; `season-sketch build rounds.json` checks both before it builds. Examples: examples/rounds.json (scores only), examples/rounds-scores.json, examples/rounds-shots.json.",
+  "type": "object",
+  "required": [
+    "rounds"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional. This schema's URL.",
+      "examples": [
+        "https://github.com/davidhexd/season-sketch/schema/rounds.schema.json"
+      ]
+    },
+    "format": {
+      "enum": [
+        1,
+        2
+      ],
+      "description": "Optional. The rounds.json format this file was written for. Leave it out or give 2. A reader refuses a number it does not know.",
+      "examples": [
+        2
+      ]
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "description": "Optional. What wrote this file, for troubleshooting. Never shown on the page.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Tool or agent name.",
+          "examples": [
+            "season-sketch 0.2.0",
+            "agent: Claude Code"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Where the data came from, in words.",
+          "examples": [
+            "Golf Pad comprehensive CSV export, 2026-12-15"
+          ]
+        }
+      }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "description": "Optional. The one golfer these rounds belong to. A file never holds other players' scores.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "default": "Golfer",
+          "description": "Display name.",
+          "examples": [
+            "Sam Sample"
+          ]
+        },
+        "hand": {
+          "enum": [
+            "right",
+            "left"
+          ],
+          "default": "right",
+          "description": "Bends drawn shot shapes."
+        }
+      }
+    },
+    "handicap": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "description": "Optional. The golfer's Handicap Index (WHS). Without it the page leaves out the Index column and chart.",
+      "properties": {
+        "index": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 54,
+          "description": "Current Handicap Index. Plus handicaps are negative (+2.1 is -2.1).",
+          "examples": [
+            14.2
+          ]
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 2000,
+          "description": "Handicap Index over time, oldest first.",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/date"
+              },
+              {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 54
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "examples": [
+              [
+                "2026-05-02",
+                21.9
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "site": {
+      "type": "object",
+      "description": "Page settings (docs/rounds.md)."
+    },
+    "out": {
+      "type": "string",
+      "description": "The output folder."
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/round"
+      },
+      "description": "The rounds, in any order."
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "A calendar date, YYYY-MM-DD.",
+      "examples": [
+        "2026-05-02"
+      ]
+    },
+    "when": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$",
+      "description": "Either a local date (YYYY-MM-DD) when the app gives no time, or a date and time WITH a UTC offset. Prefer the course's local offset; Z (UTC) is allowed, and then give the round's time_zone so the local date comes out right.",
+      "examples": [
+        "2026-05-02T08:10:00-07:00",
+        "2026-05-02T15:10:00Z",
+        "2026-05-02"
+      ]
+    },
+    "latlon": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "description": "[latitude, longitude] in decimal degrees (WGS 84), 6 decimals is plenty. Not semicircles, not [lon, lat].",
+      "examples": [
+        [
+          37.7246,
+          -122.4935
+        ]
+      ]
+    },
+    "provider": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,24}$",
+      "description": "The app the round came from, lower case.",
+      "examples": [
+        "garmin",
+        "arccos",
+        "golfpad",
+        "ghin",
+        "18birdies",
+        "thegrint",
+        "golfshot",
+        "hole19",
+        "shotscope",
+        "manual"
+      ]
+    },
+    "round": {
+      "type": "object",
+      "required": [
+        "start",
+        "course",
+        "holes"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Stable id, \"<provider>:<the app's round id>\". Rounds are matched by id, so keep it the same on every export. Default: made from the date and course.",
+          "examples": [
+            "arccos:12345678",
+            "golfpad:2026-05-02-1"
+          ]
+        },
+        "provider": {
+          "$ref": "#/$defs/provider",
+          "default": "manual"
+        },
+        "device": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional device or sensor, for attribution.",
+          "examples": [
+            "Garmin Approach S70",
+            "Arccos Smart Sensors"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/when",
+          "description": "When the round started (tee time). Required."
+        },
+        "end": {
+          "$ref": "#/$defs/when",
+          "description": "Optional. When it finished. Rounds that finished less than 2 hours ago are skipped (still in progress)."
+        },
+        "time_zone": {
+          "type": "string",
+          "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$",
+          "description": "Optional IANA time zone of the course. Needed only when start is in UTC (Z).",
+          "examples": [
+            "America/Los_Angeles"
+          ]
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "incomplete",
+            "in_progress",
+            "simulator"
+          ],
+          "default": "complete",
+          "description": "Only complete rounds are drawn. Use simulator for indoor or simulator rounds, incomplete for rounds the app marks abandoned."
+        },
+        "course": {
+          "description": "The course: an object, or just its name once another round at the same course gives its location.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            {
+              "$ref": "#/$defs/course"
+            }
+          ],
+          "examples": [
+            "Example Muni",
+            {
+              "name": "Example Municipal Golf Course",
+              "location": [
+                37.7,
+                -122.4
+              ]
+            }
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/latlon",
+          "description": "Optional. The course's location, when course is just a name."
+        },
+        "tee": {
+          "$ref": "#/$defs/tee"
+        },
+        "handicap": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "description": "Optional, from the app or the handicap service. Never compute these yourself.",
+          "properties": {
+            "index": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 54,
+              "description": "Handicap Index when the round was played."
+            },
+            "course_handicap": {
+              "type": "integer",
+              "minimum": -10,
+              "maximum": 72,
+              "description": "Course Handicap for this tee."
+            },
+            "differential": {
+              "type": "number",
+              "minimum": -20,
+              "maximum": 80,
+              "description": "Score Differential as the handicap service computed it."
+            }
+          }
+        },
+        "holes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 18,
+          "items": {
+            "$ref": "#/$defs/hole"
+          },
+          "description": "The holes in play order. Usually 9 or 18. List the holes the round covered; a hole you have no score for leaves out strokes. Format 2: fewer holes are allowed and the rest count as unscored (a 9-hole round is holes 1-9 or 10-18). A round needs at least half its holes scored to be drawn."
+        },
+        "distance_km": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Optional. Distance walked, in km."
+        },
+        "clubs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "description": "Optional. Full swings per club (putts excluded), club name to count. Use the club names listed for shots.club.",
+          "examples": [
+            {
+              "Driver": 14,
+              "7 Iron": 6
+            }
+          ]
+        }
+      }
+    },
+    "course": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Course name as the app gives it. The same name joins rounds into one course.",
+          "examples": [
+            "Example Municipal Golf Course"
+          ]
+        },
+        "short": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional. Name as written on the card (default drops words like \"Golf Club\")."
+        },
+        "location": {
+          "$ref": "#/$defs/latlon",
+          "description": "The course's location (clubhouse or first tee). Needed on at least one round per course."
+        },
+        "provider_course_id": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional. The app's course id, for matching.",
+          "examples": [
+            "arccos:1001",
+            "ghin:12345"
+          ]
+        },
+        "tees": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Format 1: the tee's name. In format 2 give tee.name on the round instead."
+        },
+        "holes": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 18,
+          "items": {
+            "$ref": "#/$defs/course_hole"
+          },
+          "description": "Optional. The course's card, 9 or 18 holes. Without it, pars come from the round's holes."
+        }
+      }
+    },
+    "course_hole": {
+      "type": "object",
+      "required": [
+        "par"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18,
+          "description": "Default: position in the list plus one."
+        },
+        "par": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 6
+        },
+        "yards": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 800,
+          "description": "Hole length in yards from the tee played. Give yards or meters, not both."
+        },
+        "meters": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 750,
+          "description": "Format 2. Hole length in metres. Give yards or meters, not both."
+        },
+        "stroke_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18,
+          "description": "Stroke Index (WHS; GHIN calls it allocation, many apps call it handicap): 1 is the hardest hole."
+        }
+      },
+      "not": {
+        "required": [
+          "yards",
+          "meters"
+        ]
+      }
+    },
+    "tee": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "description": "Format 2. Optional. The tee played, with its WHS ratings when the app has them. Give the ratings for the holes played (9-hole ratings for a 9-hole round). Leave rating and slope out when the app shows 0 or nothing.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "examples": [
+            "Blue",
+            "White"
+          ]
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 25,
+          "maximum": 85,
+          "description": "Course Rating (WHS).",
+          "examples": [
+            71.1
+          ]
+        },
+        "slope": {
+          "type": "integer",
+          "minimum": 55,
+          "maximum": 155,
+          "description": "Slope Rating (WHS).",
+          "examples": [
+            132
+          ]
+        },
+        "par": {
+          "type": "integer",
+          "minimum": 27,
+          "maximum": 80,
+          "description": "Par for the holes the ratings cover.",
+          "examples": [
+            72
+          ]
+        },
+        "gender": {
+          "enum": [
+            "men",
+            "women"
+          ],
+          "description": "Which ratings these are, when the tee has both."
+        }
+      }
+    },
+    "hole": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18,
+          "description": "Default: one more than the hole before (the first: 1). Give it on the first hole of a back nine (10). Each number once."
+        },
+        "par": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 6,
+          "description": "Required unless course.holes gives it."
+        },
+        "stroke_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18,
+          "description": "Format 2 convenience: the same as course.holes[].stroke_index."
+        },
+        "yards": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 800,
+          "description": "Format 2 convenience: the same as course.holes[].yards."
+        },
+        "meters": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 750,
+          "description": "Format 2 convenience: the same as course.holes[].meters."
+        },
+        "strokes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Gross strokes on the hole, penalty strokes included. Leave out when not scored."
+        },
+        "picked_up": {
+          "type": "boolean",
+          "description": "Format 2. true: the ball was picked up (no score, e.g. Stableford or an X on the card); leave strokes out. false is the same as leaving it out."
+        },
+        "putts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "penalties": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Penalty strokes on the hole."
+        },
+        "fairway": {
+          "enum": [
+            "hit",
+            "left",
+            "right",
+            "short",
+            "long",
+            "na"
+          ],
+          "description": "Tee shot result on a par 4 or 5; na on a par 3. Leave out when unknown."
+        },
+        "gir": {
+          "type": "boolean",
+          "description": "Green in regulation."
+        },
+        "pin": {
+          "type": "object",
+          "required": [
+            "at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/latlon"
+            },
+            "source": {
+              "enum": [
+                "measured",
+                "course_default",
+                "inferred"
+              ],
+              "default": "measured"
+            }
+          },
+          "description": "Where the hole was cut."
+        },
+        "shots": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/shot"
+          },
+          "description": "Optional, every stroke played (putts included, penalty strokes not), for 3D holes and the clubs and drive tiles."
+        },
+        "penalty_list": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/penalty"
+          },
+          "description": "Optional detail behind penalties."
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "yards",
+              "meters"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "picked_up": {
+                "const": true
+              }
+            },
+            "required": [
+              "picked_up"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "strokes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shot": {
+      "type": "object",
+      "required": [
+        "n"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Order on the hole, from 1."
+        },
+        "kind": {
+          "enum": [
+            "tee",
+            "approach",
+            "layup",
+            "punch",
+            "chip",
+            "bunker",
+            "putt"
+          ],
+          "description": "Format 2: optional; when left out it is inferred (the first shot tee, the hole's last `putts` shots putt, the rest approach)."
+        },
+        "club": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Use: Driver, 2-5 Wood (\"3 Wood\"), 2-6 Hybrid (\"4 Hybrid\"), 1-9 Iron (\"7 Iron\"), Pitching Wedge, Gap Wedge, Sand Wedge, Lob Wedge, \"<loft> Wedge\" (\"56 Wedge\"), Putter. Leave out when unknown."
+        },
+        "frm": {
+          "$ref": "#/$defs/latlon",
+          "description": "Where the shot was hit from. (frm, not from.)"
+        },
+        "to": {
+          "$ref": "#/$defs/latlon",
+          "description": "Where the ball finished."
+        },
+        "distance_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Format 2. Shot length in metres, for apps without positions."
+        },
+        "lie_before": {
+          "$ref": "#/$defs/lie",
+          "description": "Format 2. Lie the shot was hit from."
+        },
+        "lie_after": {
+          "$ref": "#/$defs/lie",
+          "description": "Lie the ball finished in."
+        },
+        "time": {
+          "$ref": "#/$defs/when",
+          "description": "Format 2. When the shot was hit."
+        },
+        "auto": {
+          "type": "boolean",
+          "description": "Detected by a device rather than entered."
+        }
+      }
+    },
+    "lie": {
+      "enum": [
+        "tee",
+        "fairway",
+        "rough",
+        "bunker",
+        "trees",
+        "water",
+        "fringe",
+        "green",
+        "hole",
+        "unknown"
+      ]
+    },
+    "penalty": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "strokes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "default": 1
+        },
+        "kind": {
+          "enum": [
+            "water",
+            "ob",
+            "unplayable",
+            "lost",
+            "other"
+          ],
+          "default": "other",
+          "description": "ob: out of bounds. Lateral and red/yellow penalty areas are water."
+        },
+        "frm": {
+          "$ref": "#/$defs/latlon",
+          "description": "Where the ball was when the penalty arose."
+        },
+        "drop": {
+          "$ref": "#/$defs/latlon",
+          "description": "Where the next shot was played from."
+        },
+        "after_shot": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "The shot (n) the penalty follows."
+        }
+      }
+    }
+  }
+}

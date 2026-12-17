@@ -1,0 +1,26 @@
+{
+  "name": "season-sketch-engine",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "description": "Season Sketch: the page build and the course-renderer (procedural 3D). See ../README.md.",
+  "scripts": {
+    "fixture": "node make-fixture.mjs",
+    "vendor": "node vendor.mjs",
+    "fonts": "node fonts.mjs",
+    "render": "node course-renderer/render.mjs",
+    "deps": "node course-renderer/deps.mjs",
+    "check": "node course-renderer/check.mjs",
+    "page": "node build-page.mjs",
+    "all": "node make-fixture.mjs && node fonts.mjs && node course-renderer/render.mjs && node build-page.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "esbuild": "0.28.2",
+    "pngjs": "7.0.0",
+    "roughjs": "4.6.6",
+    "subset-font": "2.9.0",
+    "three": "0.187.0"
+  }
+}

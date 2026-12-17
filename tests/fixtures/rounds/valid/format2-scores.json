@@ -1,0 +1,34 @@
+{
+  "$schema": "https://github.com/davidhexd/season-sketch/schema/rounds.schema.json",
+  "format": 2,
+  "player": { "name": "Sam Sample" },
+  "rounds": [
+    {
+      "id": "golfpad:2026-05-02-1",
+      "provider": "golfpad",
+      "start": "2026-05-02T08:10:00-07:00",
+      "course": { "name": "Example Municipal Golf Course", "location": [37.7, -122.4] },
+      "tee": { "name": "White", "rating": 34.6, "slope": 118, "par": 36 },
+      "holes": [
+        { "par": 4, "strokes": 5, "putts": 2 }, { "par": 3, "strokes": 4, "putts": 2 },
+        { "par": 5, "strokes": 7, "putts": 3, "penalties": 1 }, { "par": 4, "strokes": 5, "putts": 2 },
+        { "par": 4, "strokes": 4, "putts": 1 }, { "par": 3, "strokes": 3, "putts": 2 },
+        { "par": 4, "strokes": 6, "putts": 2 }, { "par": 5, "strokes": 6, "putts": 2 },
+        { "par": 4, "strokes": 5, "putts": 2 }
+      ]
+    },
+    {
+      "id": "ghin:9876543",
+      "provider": "ghin",
+      "start": "2026-05-16",
+      "course": "Example Municipal Golf Course",
+      "_note": "GHIN hole-by-hole score: date only, no time",
+      "holes": [
+        { "number": 10, "par": 4, "strokes": 6, "stroke_index": 8 }, { "par": 4, "strokes": 5 },
+        { "par": 3, "strokes": 4 }, { "par": 5, "strokes": 6 }, { "par": 4, "picked_up": true },
+        { "par": 4, "strokes": 5 }, { "par": 3, "strokes": 3 }, { "par": 4, "strokes": 5 },
+        { "par": 5, "strokes": 7 }
+      ]
+    }
+  ]
+}

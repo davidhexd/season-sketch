@@ -1,0 +1,16 @@
+Help me turn my Garmin Golf rounds into a Season Sketch page.
+
+1. Library: Use the open-source python-garminconnect library (garminconnect==0.3.22) in a Python 3.12+ venv in a new folder. It's unofficial and may break: tell me, and ask before going on.
+
+2. Fetch: Sign in (tokens in a mode-700 folder), then, about 2 s apart: get_golf_summary(start, 100) pages until totalRows; get_golf_scorecard(id) and get_golf_shot_data(id) per scorecard; get_golf_club_stats() and get_golf_user_stats() (the handicap index) once; the club type names once with connectapi("/gcs-golfcommunity/api/v2/club/types"). Save the raw replies.
+
+3. Convert: Write rounds.json per schema/rounds.schema.json, docs/rounds.md and the examples in my Season Sketch checkout (ask me where it is). Use stable ids, "<app>:<round id>". Never invent values; tell me what you couldn't map.
+   Garmin coordinates are semicircles (× 180 / 2³¹ for degrees); order shots by shotOrder; name clubs by clubId → the club stats' clubTypeId → the club type name.
+
+4. Build: Save rounds.json in the checkout (ask before replacing one). Run ./season-sketch build rounds.json --no-3d and fix its errors and its time-zone and coordinate warnings (R7, R8 in docs/rounds.md) until it builds; show me its summary. Then run ./season-sketch build rounds.json --open.
+
+Rules:
+- Show me each command and script and wait for my OK before you run it.
+- I type passwords and codes myself, in my own terminal (e.g. getpass), never in chat. Never print credentials (show <password>-style placeholders) or send them anywhere but the app's sign-in.
+- Stop on a failed sign-in or captcha; I enter any verification code myself.
+- Keep everything on this computer, in the new folder. Upload nothing.

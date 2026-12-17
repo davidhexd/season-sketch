@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/davidhexd/season-sketch/engine/golf.schema.json",
+  "title": "golf.json (schema 2)",
+  "description": "A golfer's season for Season Sketch. Written by a provider's mapper (or by hand), read by the page build and, at runtime, by the page for lastRound. See docs/golf-json.md. Additive changes (new optional fields) keep the schema number; anything that renames, removes or changes the meaning of a field bumps it.",
+  "type": "object",
+  "required": ["schema", "updated", "player", "lastRound", "courses", "rounds"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": 2, "description": "2 since 2026-12-14: a partial round's unscored holes are null (schema 1 had no partial rounds)." },
+    "placeholder": { "type": "boolean", "description": "True for the fixture. The page shows a 'placeholder data' stamp." },
+    "updated": { "type": "string", "format": "date-time", "description": "When this file was written." },
+    "player": {
+      "type": "object",
+      "required": ["name", "hand", "homeCourse"],
+      "properties": {
+        "name": { "type": "string" },
+        "short": { "type": "string", "description": "Optional. How the scorecard row and the page title name the player; default: the first word of name." },
+        "hand": { "enum": ["right", "left"], "description": "Sets which way an inferred slice or fade bends." },
+        "homeCourse": { "type": "string", "description": "A key of courses." }
+      }
+    },
+    "lastRound": { "type": "string", "format": "date-time", "description": "End of the most recent round, with its UTC offset. The page's live 'Last round' clock counts from it in the browser." },
+    "handicap": {
+      "type": "object",
+      "description": "Optional (2026-12-14): without it the page leaves out the Index column and the handicap chart.",
+      "required": ["index", "history"],
+      "properties": {
+        "index": { "type": "number", "description": "Current handicap index." },
+        "previous": { "type": "number", "description": "The value before the latest change, shown erased beside the current one. Omit to hide." },
+        "history": {
+          "type": "array", "description": "Chronological. One point per revision (usually per round) in the page's year.",
+          "items": { "type": "object", "required": ["date", "index"], "properties": { "date": { "$ref": "#/$defs/date" }, "index": { "type": "number" }, "estimated": { "const": true, "description": "Not Garmin's: estimated for an Arccos round on a date with no Garmin-derived point (before the golfer's first Garmin round, or in a stretch of Arccos-only rounds; WHS differentials, best 8 of 20; providers/arccos/mapper.py estimated_history)." } } }
+        }
+      }
+    },
+    "featured": {
+      "type": "object",
+      "description": "The round the page opens on: header, clock, scorecard, best and worst holes and the link preview's picture. The mapper sets it to the most recent round whose best or worst hole has shots, else the latest round. The latest round is the last of rounds, and lastRound its end.",
+      "properties": {
+        "round": { "type": "string", "description": "A rounds[].id." },
+        "best": { "type": "integer", "minimum": 1, "maximum": 18, "description": "Optional override of the computed best hole." },
+        "worst": { "type": "integer", "minimum": 1, "maximum": 18, "description": "Optional override of the computed worst hole." }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "description": "Hand-lettered annotations the data can't produce on its own. Milestones such as 'first time under 13' and 'broke 85' are computed by the build.",
+      "items": {
+        "type": "object", "required": ["chart", "date", "text"],
+        "properties": { "chart": { "enum": ["handicap", "rounds"] }, "date": { "$ref": "#/$defs/date" }, "text": { "type": "string", "maxLength": 32 } }
+      }
+    },
+    "courses": {
+      "type": "object",
+      "description": "Keyed by a stable slug (lowercase, hyphens).",
+      "propertyNames": { "pattern": "^[a-z0-9-]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "short", "location", "holes"],
+        "properties": {
+          "name": { "type": "string" },
+          "short": { "type": "string", "description": "Name as written on the card, e.g. 'Harding Park'." },
+          "location": { "$ref": "#/$defs/latlon", "description": "Clubhouse or course centre. Used for the courses tile." },
+          "tees": { "type": "string", "description": "Usual tee name." },
+          "osm": { "type": "boolean", "description": "True when the course has OSM golf geometry cached under engine/course/<slug>/ (needed for the traced round and the 3D holes)." },
+          "holes": {
+            "type": "array", "minItems": 9, "maxItems": 18,
+            "items": { "type": "object", "required": ["par"], "properties": { "par": { "type": "integer", "minimum": 3, "maximum": 6 }, "yards": { "type": "integer" }, "handicap": { "type": "integer", "minimum": 1, "maximum": 18, "description": "Stroke index (1 = hardest). Breaks best/worst ties; optional." } } }
+          }
+        }
+      }
+    },
+    "dispersion": {
+      "type": "object",
+      "description": "Optional. How the misses go, aggregated by the Garmin mapper over every mapped round; coordinate-free (yards, counts, coarse bins), never GPS.",
+      "additionalProperties": false,
+      "properties": {
+        "fairways": {
+          "type": "object", "required": ["hit", "left", "right"], "additionalProperties": false,
+          "properties": {
+            "hit": { "type": "integer", "minimum": 0 }, "left": { "type": "integer", "minimum": 0 }, "right": { "type": "integer", "minimum": 0 },
+            "leftYd": { "type": "number", "description": "Average distance of a left miss from the hole's fairway centre, yards." },
+            "rightYd": { "type": "number", "description": "Average distance of a right miss from the hole's fairway centre, yards." }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["key", "label", "measure", "n", "lateral", "missYd"], "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string" },
+              "label": { "type": "string" },
+              "measure": { "enum": ["fairway", "pin"], "description": "fairway: tee shots against the hole's fairway centre line; pin: shots into the green against the pin." },
+              "n": { "type": "integer", "minimum": 1 },
+              "lateral": { "$ref": "#/$defs/spread" }, "along": { "$ref": "#/$defs/spread" }, "carry": { "$ref": "#/$defs/spread" },
+              "missYd": { "type": "number", "minimum": 0, "description": "Average miss size, yards: off the line (fairway) or from the pin (pin)." },
+              "bins": { "type": "array", "items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }, "description": "[lateral, along, count] in 10-yard bins (along relative to the mean carry for fairway groups)." }
+            }
+          }
+        },
+        "years": {
+          "type": "object",
+          "description": "Optional. The same aggregates per calendar year of the round (local time), for the page's past years: fairways and groups, without bins. Each hole's fairway centre is learned from every year's tee shots. Coordinate-free, never GPS.",
+          "propertyNames": { "pattern": "^\\d{4}$" },
+          "additionalProperties": {
+            "type": "object", "required": ["fairways", "groups"], "additionalProperties": false,
+            "properties": {
+              "fairways": { "$ref": "#/properties/dispersion/properties/fairways" },
+              "groups": { "$ref": "#/properties/dispersion/properties/groups" }
+            }
+          }
+        }
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "description": "Chronological, oldest first. Every round of the page's year (and optionally earlier ones).",
+      "items": { "$ref": "#/$defs/round" }
+    }
+  },
+  "$defs": {
+    "spread": { "type": "object", "required": ["mean", "sd"], "additionalProperties": false, "properties": { "mean": { "type": "number" }, "sd": { "type": "number", "minimum": 0 } }, "description": "Mean and standard deviation, yards." },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "latlon": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[lat, lon] in degrees, 6 decimals (about 10 cm). Garmin semicircles × 180/2^31." },
+    "round": {
+      "type": "object",
+      "required": ["id", "course", "start", "holes", "source"],
+      "properties": {
+        "id": { "type": "string", "description": "Stable, e.g. '2026-12-07-harding-park' (append -2 for a second round that day)." },
+        "course": { "type": "string", "description": "A key of courses." },
+        "tees": { "type": "string" },
+        "teeRating": { "type": "number", "description": "Optional. Course Rating (WHS) of the tee played, for the holes played." },
+        "teeSlope": { "type": "integer", "description": "Optional. Slope Rating (WHS) of the tee played." },
+        "source": { "type": "string", "pattern": "^[a-z0-9_]{1,24}$", "description": "The app the round came from (rounds.json provider): garmin, arccos, golfpad, manual, … reconstructed: real scores with illustrative shot positions (the demo round); the page says the shots are illustrative." },
+        "credit": { "type": "string", "description": "Optional. Where the round's data comes from, printed in the footer." },
+        "also": { "type": "array", "items": { "enum": ["arccos"] }, "uniqueItems": true, "description": "Other sources merged into this round (the Garmin mapper's Arccos dedupe, providers/arccos/mapper.py merge): they filled unscored holes or supplied shots. The scorecard stays the source's." },
+        "start": { "type": "string", "format": "date-time", "description": "First tee time, local with offset (sets the earliest-tee stat)." },
+        "end": { "type": "string", "format": "date-time", "description": "When the round ended. For a round Garmin re-saved later, its start plus a typical round length." },
+        "handicaps": { "type": "array", "minItems": 9, "maxItems": 18, "items": { "type": "integer", "minimum": 1, "maximum": 18 }, "description": "This round's own stroke index per hole, only where it differs from its course entry's (a round on another tee, 2026-12-14). A permutation of 1..9 or 1..18." },
+        "timeUnknown": { "const": true, "description": "Optional. The round has a date but no tee time: start is drawn at 12:00 local, the header shows the date only, and the Earliest tee leaves it out." },
+        "partial": { "const": true, "description": "Fewer holes scored than played (schema 2): the unscored holes are null. Counted as a round, never toward bests or milestones." },
+        "holes": {
+          "type": "array", "minItems": 9, "maxItems": 18,
+          "description": "In hole order, starting at hole 1. A 9-hole round has 9 entries. null only for an unscored hole of a partial round.",
+          "items": {
+            "type": ["object", "null"], "required": ["strokes"],
+            "properties": {
+              "strokes": { "type": "integer", "minimum": 1, "description": "Including penalty strokes." },
+              "putts": { "type": "integer", "minimum": 0 },
+              "penalties": { "type": "integer", "minimum": 0 },
+              "firstPuttFt": { "type": "number", "minimum": 0, "description": "Optional (2026-12-15): feet from the first putt's start to the pin, from GPS (good to about 5-10 ft). Only where the source measures it (Arccos; a rounds.json hole with a measured pin and putt positions). Absent on a chip-in (0 putts). Feeds the Distance x putts tile." }
+            }
+          }
+        },
+        "distanceKm": { "type": "number", "description": "Walked, from the watch activity." },
+        "longestDrive": { "type": "object", "properties": { "yards": { "type": "integer" }, "hole": { "type": "integer" } } },
+        "clubs": { "type": "object", "additionalProperties": { "type": "integer" }, "description": "Swings per club in this round, excluding putts. Club names as the page should print them." },
+        "shots": {
+          "type": "array",
+          "description": "Shot-level GPS, in play order. The mapper keeps every round's (the course-renderer reads them); the published golf.json keeps only the featured round's (build-page.mjs). Only on-course positions.",
+          "items": {
+            "type": "object", "required": ["hole", "type", "from", "to"],
+            "properties": {
+              "hole": { "type": "integer", "minimum": 1, "maximum": 18 },
+              "type": { "enum": ["tee", "approach", "layup", "punch", "chip", "bunker", "putt", "penalty", "drop"], "description": "'penalty' (or its synonym 'drop') is a drop: from = where the ball was, to = the drop, and it counts one stroke. layup and punch change how shot shape is inferred and may come only from manual edits." },
+              "club": { "type": "string" },
+              "from": { "$ref": "#/$defs/latlon" },
+              "to": { "$ref": "#/$defs/latlon" },
+              "lie": { "enum": ["tee", "fairway", "rough", "bunker", "trees", "water", "fringe", "green", "hole", "unknown"], "description": "Where the ball finished." },
+              "note": { "type": "string", "maxLength": 24 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

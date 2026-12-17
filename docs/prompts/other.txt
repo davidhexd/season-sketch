@@ -1,0 +1,15 @@
+Help me turn my golf app's rounds into a Season Sketch page.
+
+1. Library: Ask which app I use (for Garmin or Arccos, use that prompt instead). Find how to get my rounds out: its own export, a "download my data" request, or a well-known open-source library. Tell me the options, your pick and its risks (unofficial sign-ins can break or go against the app's terms), and let me choose.
+
+2. Fetch: Get my scorecards, courses, and any shots and clubs that way, with me, into a new folder.
+
+3. Convert: Write rounds.json per schema/rounds.schema.json, docs/rounds.md and the examples in my Season Sketch checkout (ask me where it is). Use stable ids, "<app>:<round id>". Never invent values; tell me what you couldn't map.
+
+4. Build: Save rounds.json in the checkout (ask before replacing one). Run ./season-sketch build rounds.json --no-3d and fix its errors and its time-zone and coordinate warnings (R7, R8 in docs/rounds.md) until it builds; show me its summary. Then run ./season-sketch build rounds.json --open.
+
+Rules:
+- Show me each command and script and wait for my OK before you run it.
+- I type passwords and codes myself, in my own terminal (e.g. getpass), never in chat. Never print credentials (show <password>-style placeholders) or send them anywhere but the app's sign-in.
+- Stop on a failed sign-in or captcha; I enter any verification code myself.
+- Keep everything on this computer, in the new folder. Upload nothing.

@@ -1,0 +1,42 @@
+{
+  "version": 4,
+  "providers": [
+    {
+      "id": "garmin",
+      "label": "Garmin",
+      "intro": "Help me turn my Garmin Golf rounds into a Season Sketch page.",
+      "library": "Use the open-source python-garminconnect library (garminconnect==0.3.22) in a Python 3.12+ venv in a new folder. It's unofficial and may break: tell me, and ask before going on.",
+      "fetch": "Sign in (tokens in a mode-700 folder), then, about 2 s apart: get_golf_summary(start, 100) pages until totalRows; get_golf_scorecard(id) and get_golf_shot_data(id) per scorecard; get_golf_club_stats() and get_golf_user_stats() (the handicap index) once; the club type names once with connectapi(\"/gcs-golfcommunity/api/v2/club/types\"). Save the raw replies.",
+      "convert": "Garmin coordinates are semicircles (× 180 / 2³¹ for degrees); order shots by shotOrder; name clubs by clubId → the club stats' clubTypeId → the club type name."
+    },
+    {
+      "id": "arccos",
+      "label": "Arccos",
+      "intro": "Help me turn my Arccos rounds into a Season Sketch page.",
+      "library": "Arccos has no public export. Read the open-source arccos-export tool (https://github.com/skhavari/arccos-export, commit 1056535) and write a small standard-library Python script in a new folder that makes the same calls; don't run its code. It's unofficial, may break, and signing in adds an access key to my account: tell me, and ask before going on.",
+      "fetch": "First ask whether my Arccos app shows yards or metres. Sign-in sends it as \"isMetricUser\" (\"F\" yards, \"T\" metres) and a wrong value changes my app's units, so use my answer unchanged; if I'm unsure, stop.\n   Sign in: POST https://authentication.arccosgolf.com/accessKeys with email, password, isMetricUser, \"language\": \"en_US\", \"signedInByFacebook\": \"F\"; then POST https://authentication.arccosgolf.com/tokens with the reply's userId, accessKey and secret. Keep the key and secret in a mode-600 file, never the password.\n   Then GET on https://api.arccosgolf.com, about 2 s apart, saving the raw replies:\n   - rounds: /v2/users/{userId}/rounds?limit=50&offSet=N&roundType=flagship, raising N until a page is empty or totalCount is reached;\n   - each round (not under v2): /users/{userId}/rounds/{roundId};\n   - each (courseId, courseVersion) once: /courses/{courseId}?courseVersion={courseVersion};\n   - the bag: /users/{userId} for bagId, then /users/{userId}/bags/{bagId} (skip if it fails).",
+      "convert": "Arccos: a hole's score is scoreOverride when set, else noOfShots; course location and pars come from the versioned course; name clubs from the shot's clubType code with CLUB_TYPES in season_sketch/providers/arccos/mapper.py (0 is no club; the bag, by clubId, can add a wedge's loft); leave account ids out."
+    },
+    {
+      "id": "other",
+      "label": "Something else",
+      "intro": "Help me turn my golf app's rounds into a Season Sketch page.",
+      "library": "Ask which app I use (for Garmin or Arccos, use that prompt instead). Find how to get my rounds out: its own export, a \"download my data\" request, or a well-known open-source library. Tell me the options, your pick and its risks (unofficial sign-ins can break or go against the app's terms), and let me choose.",
+      "fetch": "Get my scorecards, courses, and any shots and clubs that way, with me, into a new folder."
+    }
+  ],
+  "common": {
+    "convert": "Write rounds.json per schema/rounds.schema.json, docs/rounds.md and the examples in my Season Sketch checkout (ask me where it is). Use stable ids, \"<app>:<round id>\". Never invent values; tell me what you couldn't map.",
+    "build": "Save rounds.json in the checkout (ask before replacing one). Run ./season-sketch build rounds.json --no-3d and fix its errors and its time-zone and coordinate warnings (R7, R8 in docs/rounds.md) until it builds; show me its summary. Then run ./season-sketch build rounds.json --open.",
+    "rules": "Rules:\n- Show me each command and script and wait for my OK before you run it.\n- I type passwords and codes myself, in my own terminal (e.g. getpass), never in chat. Never print credentials (show <password>-style placeholders) or send them anywhere but the app's sign-in.\n- Stop on a failed sign-in or captcha; I enter any verification code myself.\n- Keep everything on this computer, in the new folder. Upload nothing."
+  },
+  "disclaimer": {
+    "shared": "Season Sketch isn't affiliated with or endorsed by Garmin or Arccos. The Garmin and Arccos prompts use those apps' own sign-in, which isn't an official way in: it may stop working or go against their terms. Your email and password go only to Garmin or Arccos during that sign-in, never to Season Sketch.",
+    "local": "Season Sketch never receives your rounds either. Your coding agent's provider sees what the agent reads, as with any agent task. Your built page stays on your computer until you choose to share it."
+  },
+  "officialGarminExport": {
+    "provider": "garmin",
+    "instructions": "Request your official export at garmin.com under Account → Data Management. Garmin emails the ZIP, sometimes days later.",
+    "local": "Direct ZIP import is planned."
+  }
+}

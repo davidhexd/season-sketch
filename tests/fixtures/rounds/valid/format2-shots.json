@@ -1,0 +1,47 @@
+{
+  "$schema": "https://github.com/davidhexd/season-sketch/schema/rounds.schema.json",
+  "format": 2,
+  "generator": { "name": "season-sketch 0.2.0", "source": "Arccos app endpoints via the library's Arccos provider" },
+  "player": { "name": "Sam Sample", "hand": "right" },
+  "handicap": { "index": 21.4, "history": [["2026-05-02", 21.9], ["2026-05-16", 21.4]] },
+  "rounds": [
+    {
+      "id": "arccos:12345678",
+      "provider": "arccos",
+      "device": "Arccos Smart Sensors",
+      "start": "2026-05-23T17:05:00Z",
+      "end": "2026-05-23T21:12:00Z",
+      "time_zone": "America/Los_Angeles",
+      "course": {
+        "name": "Example Municipal Golf Course",
+        "location": [37.70000, -122.40000],
+        "provider_course_id": "arccos:1001",
+        "holes": [
+          { "par": 4, "meters": 320 }, { "par": 3, "meters": 140 }, { "par": 5, "meters": 450 },
+          { "par": 4, "meters": 330 }, { "par": 4, "meters": 300 }, { "par": 3, "meters": 155 },
+          { "par": 4, "meters": 345 }, { "par": 5, "meters": 470 }, { "par": 4, "meters": 310 }
+        ]
+      },
+      "tee": { "name": "Blue", "rating": 35.1, "slope": 124, "par": 36 },
+      "handicap": { "course_handicap": 11 },
+      "clubs": { "Driver": 1, "7 Iron": 1 },
+      "holes": [
+        {
+          "par": 4, "strokes": 5, "putts": 2, "penalties": 1, "fairway": "right", "gir": false,
+          "pin": { "at": [37.70290, -122.40000], "source": "measured" },
+          "shots": [
+            { "n": 1, "kind": "tee", "club": "Driver", "frm": [37.70000, -122.40000], "to": [37.70190, -122.39940], "lie_after": "water" },
+            { "n": 2, "kind": "approach", "club": "7 Iron", "frm": [37.70180, -122.39970], "to": [37.70283, -122.40004], "lie_after": "green" },
+            { "n": 3, "kind": "putt", "club": "Putter", "frm": [37.70283, -122.40004], "to": [37.70289, -122.40001] },
+            { "n": 4, "kind": "putt", "club": "Putter", "frm": [37.70289, -122.40001], "to": [37.70290, -122.40000], "lie_after": "hole" }
+          ],
+          "penalty_list": [ { "strokes": 1, "kind": "water", "frm": [37.70190, -122.39940], "drop": [37.70180, -122.39970], "after_shot": 1 } ]
+        },
+        { "par": 3, "strokes": 3, "putts": 2 }, { "par": 5, "strokes": 6, "putts": 2 },
+        { "par": 4, "strokes": 5, "putts": 2 }, { "par": 4, "strokes": 4, "putts": 1 },
+        { "par": 3, "strokes": 4, "putts": 2 }, { "par": 4, "strokes": 5, "putts": 2 },
+        { "par": 5, "strokes": 6, "putts": 2 }, { "par": 4, "strokes": 5, "putts": 2 }
+      ]
+    }
+  ]
+}

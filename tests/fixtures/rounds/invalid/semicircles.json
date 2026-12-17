@@ -1,0 +1,55 @@
+{
+ "player": {
+  "name": "Sam Sample"
+ },
+ "rounds": [
+  {
+   "start": "2026-05-02T08:10:00-07:00",
+   "course": {
+    "name": "Example Muni",
+    "location": [
+     449891000,
+     -1460000000
+    ]
+   },
+   "holes": [
+    {
+     "par": 4,
+     "strokes": 5
+    },
+    {
+     "par": 3,
+     "strokes": 4
+    },
+    {
+     "par": 5,
+     "strokes": 7
+    },
+    {
+     "par": 4,
+     "strokes": 5
+    },
+    {
+     "par": 4,
+     "strokes": 4
+    },
+    {
+     "par": 3,
+     "strokes": 3
+    },
+    {
+     "par": 4,
+     "strokes": 6
+    },
+    {
+     "par": 5,
+     "strokes": 6
+    },
+    {
+     "par": 4,
+     "strokes": 5
+    }
+   ]
+  }
+ ]
+}

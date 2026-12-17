@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run the CLI from a clone, without installing: ./season-sketch build rounds.json --open
+here=$(cd "$(dirname "$0")" && pwd)
+SEASON_SKETCH_PROG="$0" PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "${PYTHON:-python3}" -m season_sketch "$@"

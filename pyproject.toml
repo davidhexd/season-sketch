@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "season-sketch"
+dynamic = ["version"]
+description = "Turn a season of golf rounds into a hand-drawn static page with 3D holes."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "David He" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# For programs that import season_sketch.providers.garmin (the unofficial Garmin Connect pull); the CLI
+# doesn't use it. garminconnect 0.3.22 needs Python 3.12+, so the extra installs nothing older than that.
+garmin = ["garminconnect==0.3.22; python_version >= '3.12'"]
+
+[project.scripts]
+season-sketch = "season_sketch.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "season_sketch.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["season_sketch*"]

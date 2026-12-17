@@ -1,0 +1,8 @@
+{
+  "title": "{first}'s Golf Season",
+  "url": "https://golf.example.com/",
+  "licensesHeader": "Licences for the code and fonts on golf.example.com",
+  "roundsCredit": "Rounds: Garmin Golf",
+  "favicon": "/favicon.svg",
+  "repoLink": { "url": "https://github.com/davidhexd/season-sketch", "label": "Season Sketch on GitHub" }
+}

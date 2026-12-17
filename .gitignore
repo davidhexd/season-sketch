@@ -1,0 +1,9 @@
+node_modules/
+out/
+__pycache__/
+*.pyc
+.DS_Store
+season-sketch.json
+/golf.json
+/rounds.json
+.venv/

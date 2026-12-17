@@ -1,0 +1,570 @@
+/* The season as a pencil scorecard. Printed card stock in scorecard-green ink, values
+   in graphite, orange as a sparing accent. Dark mode is the "night round" card.
+   Mobile first; tablet from 700 px, desktop from 1100 px. */
+__HAND_FACES__
+:root {
+  color-scheme: light dark;
+  --table: #efe9dc; --card: #fbf8f0; --print: #2f5440; --printed-q: #6d8576; --grid: #c8d4c8; --grid-soft: #e3e9df;
+  --mix-birdie: #e8590c; --mix-par: #8fb79a; --mix-bogey: #d6cfbf; --mix-double: #8d877c;
+  --graphite: #4b4a47; --graphite-l: #8d8a85; --accent: #e8590c; --eraser: #e9a19c; --pencil-body: #3f6b4c; --pencil-end: #d9d2bf;
+  --fw: #dfe7d3; --gr: #cddcbd; --tee: #d8e2c8; --sand: #efe5cd; --water: #dde7e7; --path: #e2dccd;
+  --hand: Kalam, 'Comic Sans MS', cursive; --printed: Geist, system-ui, sans-serif;
+  --grain: __PAPER_LIGHT__;   /* the card's paper: a seamless WebP tile inlined by build-page.mjs (make-paper.mjs) */
+  background: var(--table);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --table: #0a0a09; --card: #1b1c1a; --print: #93b29c; --printed-q: #6f8a78; --grid: #36423a; --grid-soft: #252b26;
+    --mix-birdie: #f08a5d; --mix-par: #5f8a6c; --mix-bogey: #57544c; --mix-double: #8a857a;
+    --graphite: #d8d4cc; --graphite-l: #8e8a84; --accent: #f08a5d; --eraser: #b8726d; --pencil-body: #5f8f6c; --pencil-end: #8a8473;
+    --fw: #26302a; --gr: #2e3a30; --tee: #29332b; --sand: #36322a; --water: #1d2627; --path: #2b2c28;
+    --grain: __PAPER_DARK__;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--table); color: var(--graphite); font: 400 17px/1.5 Newsreader, Georgia, serif; -webkit-font-smoothing: antialiased; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.page { padding: 14px 12px 40px; }
+.above { display: flex; justify-content: flex-end; align-items: center; margin: 4px 6px 12px; font: 500 14px var(--printed); }
+.stamp { font: 650 10px var(--printed); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 4px; padding: 3px 7px; transform: rotate(-3deg); opacity: .85; }
+.card { position: relative; background: var(--card) var(--grain); border-radius: 10px; box-shadow: 0 1px 0 #0000000d, 0 14px 30px -18px #0000004d; padding: 22px 18px 0; overflow: hidden; overflow: clip; }   /* clip, not a scroll box: the year bar sticks to the screen (.yh) */
+@media (prefers-color-scheme: dark) { .card { box-shadow: 0 0 0 1px #ffffff0d, 0 14px 30px -18px #000; } }
+.printed-label { margin: 0; font: 650 10.5px/1.2 var(--printed); letter-spacing: .14em; text-transform: uppercase; color: var(--print); }
+.pen, .pv-n { font-family: var(--hand); color: var(--graphite); }
+/* The media (lib/media.mjs): drawn at build time, no filters. Watercolour fills: three translucent
+   layers (.wl; .c course paint, denser; .h a light wash under a line) and a wet edge (.we); a dot is one
+   soft solid (.wd). Pencil strokes: tapered outlines (.pc). Night mode lays the pigment a little
+   thicker on the dark card. */
+.wl { fill-opacity: .26; } .wl.h { fill-opacity: .08; } .wl.c { fill-opacity: .55; }
+.we { fill: none; stroke-width: 1.2; stroke-opacity: .5; stroke-linejoin: round; } .we.h { stroke-opacity: .2; } .we.c { stroke-opacity: .55; }
+.wd { fill-opacity: .92; }
+.pc { fill-opacity: .78; }
+@media (prefers-color-scheme: dark) {
+  .wl { fill-opacity: .3; } .wl.h { fill-opacity: .1; } .wl.c { fill-opacity: .5; } .we { stroke-opacity: .6; } .we.h { stroke-opacity: .25; } .pc { fill-opacity: .88; }
+}
+.v-w { display: none; }
+.v-n svg, .v-w svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Header: printed title and fill-in fields */
+.head h1 { margin: 6px 0 0; font: 650 30px/1.05 var(--printed); letter-spacing: -.02em; color: var(--print); }
+.head .sub { margin: 6px 0 0; font: 400 15.5px/1.4 Newsreader, serif; color: var(--printed-q); }
+html:not(.js) svg.pv { display: none; }
+/* the clock's strokes (pencil.js) */
+.stroke, .stroke2 { fill: none; stroke: var(--graphite); stroke-linecap: round; stroke-linejoin: round; }
+.stroke { stroke-width: 2; } .stroke2 { stroke-width: .8; opacity: .5; }
+.smudge { fill: var(--graphite); } .crumb { fill: var(--eraser); }
+.plabel { font: 650 9.5px var(--printed); letter-spacing: .12em; fill: var(--print); }
+.tool .wood { fill: #e8cfa0; } .tool .tip { fill: var(--graphite); } .tool .body { fill: var(--pencil-body); } .tool .ferrule { fill: #b9b4a6; } .tool .eraser { fill: var(--eraser); }
+.tool { filter: drop-shadow(1px 2px 1.5px #0000002e); }
+
+/* Sections */
+.block { padding: 22px 0 4px; border-top: 1.5px solid var(--print); margin-top: 22px; }
+.printed-h { margin: 0 0 12px; font: 650 12px/1.2 var(--printed); letter-spacing: .14em; text-transform: uppercase; color: var(--print); }
+.printed-note { margin: 8px 0 0; font: 400 12px/1.45 var(--printed); color: var(--printed-q); }
+.axis { font: 500 9.5px var(--printed); fill: var(--printed-q); letter-spacing: .04em; }
+.ptext { font-family: var(--hand); font-size: 13px; fill: var(--graphite); }
+.ptext.strong { fill: var(--accent); }
+.grid-soft line { stroke: var(--grid-soft); stroke-width: 1; }
+.grid-l { stroke: var(--grid); stroke-width: 1; } .grid-l.strong { stroke: var(--graphite); stroke-width: 1.1; }
+.dashed { stroke: var(--graphite-l); stroke-width: 1; stroke-dasharray: 3 3; }
+.fairway-band { fill: none; stroke: var(--graphite-l); stroke-width: 7; stroke-linecap: round; opacity: .3; }
+
+/* The scorecard grid */
+.sc-wide { display: none; }
+.sc { width: 100%; border-collapse: collapse; table-layout: fixed; font: 500 11px var(--printed); color: var(--print); margin-bottom: 10px; }
+.sc th, .sc td { border: 1px solid var(--grid); text-align: center; height: 26px; padding: 0; position: relative; }
+.sc .lab { width: 54px; text-align: left; padding-left: 6px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc tr.hole th { background: var(--print); color: var(--card); border-color: var(--print); font-weight: 650; }
+.sc tr.yds td { font-size: 9.5px; color: var(--printed-q); }
+.sc tr.me td { height: 40px; }
+.sc tr.me .pv-n { font-size: 20px; position: relative; }
+.sc tr.pt .pv-n { font-size: 14px; }
+.sc .tot { background: color-mix(in srgb, var(--print) 7%, transparent); font-weight: 650; }
+.sc tr.hole th.tot { background: var(--print); }
+.sc th.tot { width: 36px; } .sc th.tot.grand { width: 42px; }
+.sc .mk { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; overflow: visible; pointer-events: none; }
+.sc .mk.best { width: 40px; margin-left: -20px; }
+.attest { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; padding: 8px 0; border-top: 1px dashed var(--grid); }
+.attest .sig { width: 110px; height: 24px; overflow: visible; }
+.attest .att { font-size: 20px; margin-left: 4px; }
+
+/* The year and the tiles */
+.tiles, .year-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.year-grid { grid-template-columns: 1fr; }
+.tile { margin: 0; padding: 8px 8px 6px; border: 1px solid var(--grid); border-radius: 6px; background: color-mix(in srgb, var(--print) 2%, transparent); min-width: 0; }
+.tile figcaption { font-size: 8.5px; margin-bottom: 4px; }
+.tile svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Best and worst holes */
+.pair { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.holecard { margin: 0; min-width: 0; }
+.holecard figcaption { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.holecard .res { font-size: 20px; color: var(--accent); }
+.shot3d { position: relative; container-type: inline-size; aspect-ratio: 13 / 10; border: 1px solid var(--grid); border-radius: 6px; overflow: hidden; background: var(--card); }
+.shot3d img, .shot3d canvas, .shot3d .sketch { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.shot3d canvas { touch-action: none; cursor: grab; }
+.shot3d canvas:active { cursor: grabbing; }
+.shot3d canvas.gl { z-index: 1; opacity: 0; transition: opacity 280ms cubic-bezier(.23, 1, .32, 1); }   /* still to live: short, strong ease-out */
+.shot3d .notes { z-index: 2; } .shot3d .go3d { z-index: 3; }
+.holecard.live canvas.gl { opacity: 1; }
+.still { transition: none; }   /* back at once when a hole closes (no blank frame) */
+.holecard.live .still, .holecard.live .snap, .holecard.live .sketch { opacity: 0; pointer-events: none; transition: opacity 0s 300ms; }   /* held opaque under the canvas until it has faded in */
+@media (prefers-reduced-motion: reduce) { .shot3d canvas.gl, .still { transition: none; } }
+.go3d { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
+.notes { position: absolute; inset: 0; pointer-events: none; }
+.note { position: absolute; transform: translateY(-100%); white-space: nowrap; font: 400 14px var(--hand); font-size: min(14px, 3.6cqw); color: var(--graphite); }   /* callouts are laid out for 390 px; scale with the frame */
+.note.r { transform: translate(-100%, -100%); }   /* left of its point: anchored by its right edge */
+.note em { font-style: normal; color: var(--accent); }
+.note i { font-style: normal; opacity: .7; }
+.single-note { margin: 0 0 10px; font: 400 18px var(--hand); color: var(--accent); }
+
+/* The round, traced */
+.mapbox { position: relative; max-width: 640px; margin: 0 auto; border: 1px solid var(--grid); border-radius: 6px; background: color-mix(in srgb, var(--print) 3%, transparent); }
+.mapbox svg { display: block; width: 100%; height: auto; }
+.course .cart { fill: none; stroke: var(--path); stroke-width: 1; }
+.course .relief { stroke: var(--graphite); stroke-width: 1.1; stroke-dasharray: 1.5 2.5; stroke-linecap: round; opacity: .8; }   /* a lateral drop: from where it went out to the cross */
+.course .water { fill: var(--water); } .course .fw { fill: var(--fw); } .course .tee { fill: var(--tee); } .course .gr { fill: var(--gr); } .course .sand { fill: var(--sand); }
+.course path.we { fill: none; }   /* a course wash's wet edge (media.mjs) carries its kind's class too: a line, never filled */
+
+/* Tear-off footer */
+.tear { margin-top: 26px; }
+.perf { height: 12px; margin: 0 -18px; background: radial-gradient(circle, var(--table) 3.2px, transparent 3.6px) 0 50% / 14px 12px repeat-x; border-top: 1px dashed var(--grid); }
+.credits a { color: inherit; }
+/* Every source cited, small, at the foot */
+.credits { margin: 0; padding: 12px 0 18px; font-size: 9.5px; line-height: 1.5; }
+/* The optional repository link (site repoLink): a colophon larger than the credits, centred.
+   Words and dashes in #64574d (dark #d9d1c7), daviddhe.com's bio text colour, set here as
+   literals; GitHub's mark stays in the ink (never recoloured).
+   Dashes, words and GitHub's mark share one centre line: the words' line box (line-height 1)
+   centres in Kalam halfway between the x-height and cap-height middles, their optical centre. */
+.colo { margin: -10px 0 0; padding: 0 0 12px; text-align: center; font: 400 15px/1 var(--hand); color: #64574d; }
+.colo .repo { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: inherit; text-decoration: none; white-space: nowrap; }
+.colo .repo::before, .colo .repo::after { content: ''; width: 28px; height: 3px; background: currentColor; -webkit-mask: var(--wob-ink) center / 100% 3px no-repeat; mask: var(--wob-ink) center / 100% 3px no-repeat; }   /* the pencil wobble, in the text colour */
+.colo .repo::before { margin-right: 3px; } .colo .repo::after { margin-left: 3px; }
+.colo-t { line-height: 1; }
+.colo svg { display: block; flex: none; color: var(--ink); }
+/* "Season Sketch" underlined like daviddhe.com's secondary bio links (.bio-home a.link-secondary):
+   text in the bio colour, its orange pen stroke (one generated shape as a mask), fixed, not random. */
+.colo-u { position: relative; }
+.colo-u::after { content: ''; position: absolute; left: -3%; width: 106%; bottom: -.17em; height: .36em; opacity: .55; background: #fe5000; transform: rotate(-.4deg); pointer-events: none;
+  -webkit-mask: var(--colo-pen) no-repeat center / 100% 100%; mask: var(--colo-pen) no-repeat center / 100% 100%; }
+:root { --colo-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 11' preserveAspectRatio='none'%3E%3Cpath d='M3.0 6.07 L5.3 6.19 L7.7 6.33 L10.0 6.47 L12.4 6.62 L14.7 6.75 L17.1 6.87 L19.4 6.96 L21.8 7.03 L24.1 7.09 L26.5 7.13 L28.8 7.16 L31.2 7.20 L33.5 7.23 L35.9 7.28 L38.2 7.34 L40.5 7.41 L42.9 7.49 L45.2 7.59 L47.6 7.68 L49.9 7.77 L52.3 7.84 L54.7 7.89 L57.0 7.91 L59.4 7.89 L61.8 7.84 L64.1 7.76 L66.5 7.66 L68.9 7.55 L71.2 7.43 L73.6 7.30 L75.9 7.18 L78.2 7.07 L80.6 6.98 L82.9 6.90 L85.2 6.83 L87.6 6.77 L89.9 6.70 L92.3 6.62 L94.6 6.53 L97.0 6.41 L97.3 6.35 L97.6 6.15 L97.8 5.86 L97.9 5.52 L97.8 5.17 L97.6 4.88 L97.3 4.69 L97.0 4.62 L94.7 4.49 L92.3 4.37 L90.0 4.25 L87.6 4.14 L85.3 4.05 L82.9 3.97 L80.5 3.92 L78.2 3.90 L75.8 3.91 L73.4 3.94 L71.1 4.00 L68.7 4.07 L66.4 4.13 L64.1 4.18 L61.7 4.21 L59.4 4.21 L57.1 4.18 L54.7 4.12 L52.4 4.03 L50.1 3.93 L47.7 3.81 L45.4 3.70 L43.0 3.60 L40.7 3.51 L38.3 3.45 L35.9 3.41 L33.6 3.39 L31.2 3.38 L28.9 3.39 L26.5 3.40 L24.2 3.40 L21.8 3.39 L19.5 3.38 L17.1 3.36 L14.8 3.35 L12.4 3.36 L10.1 3.38 L7.7 3.44 L5.4 3.52 L3.0 3.65 L2.5 3.74 L2.1 4.00 L1.9 4.39 L1.8 4.86 L1.9 5.32 L2.1 5.71 L2.5 5.97Z'/%3E%3C/svg%3E"); }
+.colo .repo:hover .colo-u::after { opacity: .8; }
+@media (prefers-color-scheme: dark) { .colo { color: #d9d1c7; } .colo-u::after { opacity: .7; background: #ec7a4c; } .colo .repo:hover .colo-u::after { opacity: .8; } }
+@media (max-width: 359px) { .colo .repo::before, .colo .repo::after { width: 14px; } }
+
+@media (min-width: 700px) {
+  .page { padding: 26px 28px 56px; }
+  .card { padding: 30px 30px 0; }
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; }
+  .head h1 { font-size: 38px; }
+  .sc-wide { display: block; } .sc-split { display: none; }
+  .sc .lab { width: 58px; } .sc th.tot { width: 40px; } .sc th.tot.grand { width: 46px; }
+  .tiles { grid-template-columns: repeat(3, 1fr); }
+  .year-grid { grid-template-columns: 1fr 1fr; }
+  .year-grid.solo { grid-template-columns: 1fr; }   /* no handicap: build-page keeps this line only for a page without one */
+  .pair { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .perf { margin: 0 -30px; }
+}
+@media (min-width: 1100px) {
+  .page { max-width: 1240px; margin: 0 auto; padding: 44px 40px 80px; }
+  .card { padding: 40px 44px 0; }
+  .head { grid-template-columns: 1.1fr 1fr; gap: 56px; }
+  .head h1 { font-size: 52px; } .head .sub { font-size: 18px; }
+  .v-n { display: none; } .v-w { display: block; }
+  .sc { font-size: 12px; } .sc th, .sc td { height: 30px; } .sc tr.me td { height: 46px; } .sc tr.me .pv-n { font-size: 23px; }
+  .sc .lab { width: 74px; font-size: 10.5px; }
+  .tiles { grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .tile figcaption { font-size: 9.5px; }
+  .perf { margin: 0 -44px; }
+}
+@media (prefers-reduced-motion: reduce) { .tool { display: none; } }
+
+/* Dense layout: at 390 x 844 the first screen holds the header, the
+   scorecard and the start of the year. Nothing under about 11 px; tap targets 32 px or more. */
+/* Gutters ("add some left / right margins on the card"): 16 px round the card on
+   phones (more in landscape, past the safe area), and the card's own padding inside. */
+.page { padding: 8px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+.above { margin: 2px 4px 6px; font-size: 13px; }
+.card { padding: 12px 14px 0; --cpad: 14px; }
+.perf { margin: 0 -14px; }
+.head { display: block !important; }
+.printed-label { font-size: 10.5px; }
+.block { padding: 10px 0 2px; margin-top: 10px; }
+.block.scorecard { border-top: 0; margin-top: 4px; padding-top: 4px; }
+.printed-h { margin: 0 0 6px; font-size: 11px; }
+.sc { font-size: 11px; margin-bottom: 4px; }
+.sc th, .sc td { height: 20px; } .sc tr.me td { height: 28px; } .sc tr.me .pv-n { font-size: 16px; } .sc tr.pt .pv-n { font-size: 12px; }
+.sc .lab { width: 44px; font-size: 10px; padding-left: 4px; }
+.sc .mk { width: 23px; height: 23px; margin: -11.5px 0 0 -11.5px; } .sc .mk.best { width: 32px; margin-left: -16px; }
+.year-grid, .tiles { gap: 6px; }
+.tile { padding: 5px 5px 3px; }
+.tile figcaption { font-size: 10px; margin-bottom: 2px; }
+.axis { font-size: 11px; }
+.grid-faint { stroke: var(--grid-soft); stroke-width: 1; }
+.pair { grid-template-columns: 1fr 1fr; gap: 8px; }
+.holecard figcaption { flex-wrap: wrap; gap: 0 8px; margin-bottom: 4px; } .holecard .res { font-size: 16px; }
+.mapbox { max-width: 560px; }
+.tear { margin-top: 14px; }
+@media (min-width: 700px) {
+  .page { padding: 20px max(28px, env(safe-area-inset-right)) 48px max(28px, env(safe-area-inset-left)); } .card { padding: 22px 24px 0; --cpad: 24px; } .perf { margin: 0 -24px; }
+  .pair { gap: 18px; }
+}
+@media (min-width: 1100px) {
+  .page { padding: 32px 40px 64px; } .card { padding: 30px 40px 0; --cpad: 40px; } .perf { margin: 0 -40px; }
+  .sc th, .sc td { height: 26px; } .sc tr.me td { height: 38px; } .sc tr.me .pv-n { font-size: 20px; }
+  .sc .mk { width: 28px; height: 28px; margin: -14px 0 0 -14px; } .sc .mk.best { width: 38px; margin-left: -19px; }
+}
+/* The round, traced: more contrast */
+:root { --fw: #cfe0bd; --gr: #b2d197; --tee: #c6dab3; --sand: #ecdcb2; --water: #c9dfe6; --path: #d2c8b2; }
+@media (prefers-color-scheme: dark) { :root { --fw: #2f3d33; --gr: #3b4e3d; --tee: #34463b; --sand: #4a4334; --water: #233236; --path: #3c3c36; } }
+.course .cart { stroke-width: 1.4; }
+/* No instruction text on the holes: only the pencil play mark (below). */
+
+/* Hand-drawn everything: hand lettering, no boxed tiles, pencil rules. */
+:root { --printed: var(--hand); --wob-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 3' preserveAspectRatio='none'%3E%3Cpath d='M0.0,1.2 L10.0,1.5 L20.0,1.4 L30.0,1.6 L40.0,1.6 L50.0,1.0 L60.0,1.0 L70.0,1.9 L80.0,1.2 L90.0,1.2 L100.0,2.0' fill='none' stroke='%23c3cdbf' stroke-width='1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E"); --wob-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 100' preserveAspectRatio='none'%3E%3Cpath d='M1.5,0.0 L1.9,10.0 L1.5,20.0 L1.7,30.0 L1.1,40.0 L1.6,50.0 L1.9,60.0 L1.5,70.0 L1.8,80.0 L1.7,90.0 L1.0,100.0' fill='none' stroke='%23c3cdbf' stroke-width='1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E"); --wob-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 3' preserveAspectRatio='none'%3E%3Cpath d='M0.0,1.8 L10.0,1.6 L20.0,1.3 L30.0,1.0 L40.0,1.9 L50.0,1.5 L60.0,1.7 L70.0,1.9 L80.0,1.7 L90.0,2.0 L100.0,1.4' fill='none' stroke='%232f5440' stroke-width='1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root { --wob-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 3' preserveAspectRatio='none'%3E%3Cpath d='M0.0,1.8 L10.0,1.4 L20.0,2.0 L30.0,1.9 L40.0,1.1 L50.0,1.1 L60.0,1.2 L70.0,2.0 L80.0,1.4 L90.0,1.6 L100.0,1.3' fill='none' stroke='%233d4a41' stroke-width='1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E"); --wob-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 100' preserveAspectRatio='none'%3E%3Cpath d='M1.5,0.0 L1.4,10.0 L1.3,20.0 L1.6,30.0 L1.6,40.0 L1.9,50.0 L1.7,60.0 L2.0,70.0 L1.9,80.0 L2.0,90.0 L1.7,100.0' fill='none' stroke='%233d4a41' stroke-width='1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E"); --wob-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 3' preserveAspectRatio='none'%3E%3Cpath d='M0.0,1.1 L10.0,1.9 L20.0,2.0 L30.0,1.9 L40.0,1.6 L50.0,1.7 L60.0,1.2 L70.0,1.9 L80.0,1.6 L90.0,1.3 L100.0,1.0' fill='none' stroke='%2393b29c' stroke-width='1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E"); } }
+body, .above { font-family: var(--hand); }
+.printed-label, .printed-h, .printed-note, .plabel, .axis, .sc, .stamp { font-family: var(--hand); letter-spacing: .02em; text-transform: none; font-weight: 400; }
+.printed-label { font-size: 12.5px; }
+.printed-h { font-size: 15px; }
+.tile figcaption { font-size: 12.5px; }
+.plabel { font-size: 11px; }
+.axis { font-size: 11.5px; }
+.tile { border: 0 !important; background: none !important; padding: 4px 2px 2px !important; }
+.block { border-top: 0 !important; background: var(--wob-ink) top / 100% 3px no-repeat; }
+.block.scorecard { background: none; }
+.sc th, .sc td { border: 0 !important; background: var(--wob-h) bottom / 100% 3px no-repeat, var(--wob-v) right / 3px 100% no-repeat; }
+.sc tr.hole th { background: var(--wob-ink) bottom / 100% 3px no-repeat, var(--wob-v) right / 3px 100% no-repeat !important; color: var(--print); font-weight: 400; font-size: 13px; }
+.sc .lab { font-size: 12px; }
+.sc .tot { background-color: color-mix(in srgb, var(--print) 6%, transparent) !important; }
+.perf { border-top: 0; }
+.mapbox { border: 0; background: none; }
+.shot3d { border: 0; }
+.sc .lab { width: 50px !important; font-size: 12px !important; text-transform: none !important; letter-spacing: 0 !important; padding-left: 2px !important; }
+@media (min-width: 1100px) { .sc .lab { width: 64px !important; font-size: 13px !important; } }
+.tile figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tile figcaption .legend { color: var(--printed-q); font-size: 11.5px; }
+
+/* The infographic system (after sports-infographic references): black
+   fine-liner ink for text and axes, saturated marker colour for data, one colour per module,
+   bold uppercase hand-lettered titles, big values in the module colour. Colour means something:
+   red under par, blue over par, green course and good runs, orange the golfer's records and ball
+   flight, yellow time of day, teal equipment. */
+:root {
+  --ink: #23221f; --ink-l: #8a8780;
+  --m-red: #d8433a; --m-blue: #2f74c0; --m-navy: #253f73; --m-green: #3f9446; --m-yellow: #e2a915; --m-teal: #2a9a96; --m-orange: #e8590c;
+  --graphite: var(--ink); --graphite-l: var(--ink-l);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #ecebe6; --ink-l: #9b978f;
+    --m-red: #f0675d; --m-blue: #5f9be0; --m-navy: #8aa6dd; --m-green: #67b86d; --m-yellow: #f2c64a; --m-teal: #4fc0bb; --m-orange: #f08a5d; }
+}
+.ptext { fill: var(--ink); }
+.ptext.hero { fill: var(--mc, var(--ink)); }
+.axis { fill: var(--ink); opacity: .72; }
+.pen, .pv-n { color: var(--ink); }
+.printed-h, .tile figcaption, .printed-label { color: var(--ink); text-transform: uppercase; letter-spacing: .07em; -webkit-text-stroke: .3px currentColor; }
+.printed-h { font-size: 15px; }
+.tile figcaption { font-size: 12px; }
+.tile figcaption::after, .printed-h::after { content: ''; display: block; width: 30px; height: 4px; margin-top: 2px; border-radius: 2px; background: var(--mc, var(--ink)); transform: rotate(-1.2deg); opacity: .9; }
+.tile figcaption { flex-wrap: wrap; }
+.tile figcaption::after { flex-basis: 100%; max-width: 30px; }
+.tile figcaption .legend { text-transform: none; letter-spacing: 0; -webkit-text-stroke: 0; }
+.sc tr.hole th { color: var(--ink); }
+.holecard .res { color: var(--accent); }
+.holecard figcaption .printed-label { font-size: 11.5px; }
+/* A subtle pencil grid between the modules: faint hairlines, no boxes. */
+.tiles, .year-grid { gap: 0 !important; }
+/* Dividers only between tiles, never boxes (on a foldable: "tile borders are
+   visible again"): each tile draws its left and top hairline, shifted 3 px up and left, and the grid clips the outer ones. */
+.tile { padding: 6px 7px 5px 9px !important; background: var(--wob-v) left / 3px 100% no-repeat, var(--wob-h) top / 100% 3px no-repeat !important; }
+.tiles, .year-grid { overflow: hidden; }   /* not clip-path: that cost first paint ~0.25 s on a slow phone */
+.tiles > .tile, .year-grid > .tile { margin: -3px 0 0 -3px; }
+
+
+/* Tap targets and the detail note */
+.hit { fill: transparent; cursor: pointer; outline: none; }
+svg.tile-svg, svg.chart { overflow: visible; }   /* a selection outline may use the tile's padding */
+.hit:focus-visible, .hit.on { fill: color-mix(in srgb, var(--mc, var(--ink)) 18%, transparent); stroke: var(--mc, var(--ink)); stroke-width: 1; stroke-dasharray: 2 2; }
+.tip { position: absolute; z-index: 20; max-width: min(280px, calc(100vw - 16px)); padding: 6px 10px; border-radius: 6px; background: var(--card); color: var(--ink);
+  font: 400 14px/1.3 var(--hand); box-shadow: 0 0 0 1px var(--grid), 0 8px 20px -10px #0006; pointer-events: none; }
+
+/* Text above the marks, with a paper halo so a line or a dot never cuts through it */
+.labels text { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+
+/* Smaller labels; long ones are rotated in the drawings instead of cut. */
+.axis { font-size: 10px; } .axis.small { font-size: 9px; }
+.tile figcaption { font-size: 10.5px; }
+.printed-h { font-size: 13px; }
+.printed-label { font-size: 10.5px; }
+.tile svg.course { display: block; width: 100%; height: auto; }
+
+/* Three tiles to a row everywhere, five on desktop; the first tiles widen so no row dangles. */
+.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.tile.w3 { grid-column: span 2; }
+/* Five columns from 640 px (foldables, tablets, desktop): ten tiles fill two rows with no spans.
+   Below that, three. Spans make the count fill whole rows, and dense flow fills any hole a
+   span leaves (no holes, no lone last row at any width). */
+.tiles { grid-auto-flow: row dense; }
+@media (min-width: 640px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } .tile.w3 { grid-column: auto; } .tile.w5 { grid-column: span 2; } }
+.tile.w3 svg, .tile.w5 svg { max-height: 150px; }
+
+/* (A paper-mache texture was tried and removed.) */
+.card > * { position: relative; z-index: 1; }
+
+/* No colour stroke under each tile's label; the colour stays in the values and marks. */
+.tile figcaption::after { display: none !important; }
+
+/* The header (option A): three cells, index, round and where. Where holds
+   the round's course, its date and tee time, and the live clock beneath them, flush left with
+   them. The tees are just their colour ("white"), so the last-round note stays one line. Same
+   labels and pencil rules as the tiles. Fits down to 360 px. No name: the page title carries it
+   (the name twice was redundant). */
+.hd .printed-label { font-size: 10px; color: var(--ink-l); white-space: nowrap; }
+.hd-strip { display: grid; grid-template-columns: .64fr 1.56fr .8fr; margin: 0; background: var(--wob-ink) bottom / 100% 3px no-repeat; }
+.hd-strip.no-idx { grid-template-columns: 1.56fr .8fr; }   /* no handicap: build-page keeps this line only for a page without one */
+.hd-strip > div { padding: 0 8px 8px; min-width: 0; }
+.hd-strip > div:first-child { padding-left: 0; }
+.hd-strip > div + div { background: var(--wob-v) left / 3px 100% no-repeat; }
+.hd-strip dd { margin: 0; }
+.hd-w dd { container-type: inline-size; }   /* the course name fits its cell (.hd-where) */
+.hd-big { display: block; font-size: 34px; line-height: 1.05; margin: 3px 0 2px; }
+.hd-idx { color: var(--m-blue); }
+.hd-score { position: relative; display: inline-block; }
+.hd-score .mk.best { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px 0 0 -32px; }
+.hd-where { display: block; font-size: 17px; line-height: 1.15; margin-top: 4px; white-space: nowrap; font-size: min(17px, 100cqw / (var(--n, 1) * .54)); }   /* a long course name ("The Hills at Sample Ranch", --n letters) shrinks to fit its cell (about .54em a letter), never wraps */
+/* ... inside a line box of fixed height, so a smaller name never moves the clock or the scorecard
+  ; golf.js fitWhere trims what the estimate leaves over. */
+.hd-where { height: calc(17px * 1.15); line-height: calc(17px * 1.15); overflow: hidden; }
+/* The Round label and its two arrow buttons: small pencil rounded squares in
+   the secondary ink, drawn at about the date line's size (14 px), each a 32 px hit area that adds
+   no height. One SVG per button (outline and chevron snap together). Hover, pressed and focus are
+   quiet; the end of the list is dimmed and inert. */
+.hd dt.rl { display: flex; align-items: center; height: 12px; }
+.rp { display: inline-flex; align-items: center; margin-left: 8px; }
+.rp-b { all: unset; box-sizing: border-box; position: relative; display: block; width: 14px; height: 14px; margin: -3px 0; color: var(--ink-l); cursor: pointer; border-radius: 4px;
+  transition: transform .12s cubic-bezier(.2, 0, 0, 1), background-color .12s, color .12s; -webkit-tap-highlight-color: transparent; }
+.rp-b + .rp-b { margin-left: 5px; }
+.rp-b::before { content: ''; position: absolute; inset: -9px; }
+.rp-b svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rp-b rect { fill: none; stroke: currentColor; stroke-width: 1; opacity: .75; }
+.rp-b path { fill: none; stroke: currentColor; stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .rp-b:hover:not([aria-disabled="true"]) { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+.rp-b:active:not([aria-disabled="true"]) { transform: scale(.9); color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.rp-b:focus-visible { outline: 1px dashed color-mix(in srgb, var(--accent) 75%, transparent); outline-offset: 2px; }
+.rp-b[aria-disabled="true"] { opacity: .35; cursor: default; }
+.hd-s .hd-note.no-tees .hd-tees, .hd-s .hd-note.no-best .hd-best { display: none; }   /* "+22 · member" doesn't fit a 360 px phone: the tees go (golf.js fitWhere) */
+/* A ?round= link (or reload): what follows the round stays hidden until rounds.js has swapped it in
+   (at most 3 s, as ?year= does). */
+.rd-wait .hd-w dd > :not(.hd-line), .rd-wait .hd-s dd, .rd-wait .block.scorecard, .rd-wait .block.holes { visibility: hidden; }
+/* A past round's hole: the sketch at once, its 3D overview painted over it in the page when ready
+   (rounds.js); the callouts belong to the 3D framing, so they wait for it. */
+.holecard.past .shot3d { position: relative; }
+.holecard.past:not(.painted) .notes { visibility: hidden; }
+.holecard.past .snap { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.holecard.past.painted .sketch { visibility: hidden; }
+.hd-note { display: block; font: 400 12.5px/1.25 var(--hand); color: var(--graphite-l); white-space: nowrap; }
+.hd-when { margin-top: 1px; }
+.hd-over { color: var(--accent); }
+.hd-line { display: flex; align-items: center; margin: 4px 0 0; }
+/* the clock's first stroke starts at x = 0 of its drawing (pencil.js), so no offset here */
+.hd-line svg.pv { display: block; width: auto; height: min(19px, 5.1vw); flex: none; overflow: visible; }
+@media (min-width: 700px) {
+  .hd-strip { grid-template-columns: 1fr 2fr 1fr; }
+  .hd-strip.no-idx { grid-template-columns: 2fr 1fr; }   /* no handicap: build-page keeps this line only for a page without one */
+  .hd-where { font-size: 24px; font-size: min(24px, 100cqw / (var(--n, 1) * .54)); height: calc(24px * 1.15); line-height: calc(24px * 1.15); }
+  .hd-line svg.pv { height: 24px; }
+}
+
+/* The whole picture plays the flyover: a small pencil play mark, bottom
+   right, and a pointer; no text. Live, clicks reach the canvas (a click plays, a drag turns), and
+   the button stays for the keyboard. The mark hides while the flyover plays. */
+.shot3d { cursor: pointer; }
+.go3d .mark { position: absolute; right: 8px; bottom: 8px; width: 38px; height: 38px; padding: 2px; border-radius: 50%; color: var(--ink); background: color-mix(in srgb, var(--card) 72%, transparent); transition: opacity .25s, transform .25s; }
+.go3d:hover .mark, .go3d:focus-visible .mark { transform: scale(1.08); }
+.go3d:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.holecard.live .go3d { pointer-events: none; }
+.holecard.flying .go3d .mark { opacity: 0; }
+.holecard.no3d .go3d { display: none; }
+.holecard.loading .go3d .mark { animation: golf-pending 1s ease-in-out infinite alternate; }
+@keyframes golf-pending { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .holecard.loading .go3d .mark { animation: none; opacity: .5; } }
+
+/* Live callouts are placed by transform, every frame (hole3d.js). */
+.holecard.live .notes .note { left: 0; top: 0; will-change: transform, opacity; }
+
+/* The misses-by-club tile: the whole row on phones, two cells from 640 px. (Scoped to the
+   tiles grid: the year charts are .tile.wide too.) */
+.tiles > .tile.wide { grid-column: 1 / -1 !important; }
+@media (min-width: 640px) { .tiles > .tile.wide { grid-column: span 2 !important; } }
+.tiles > .tile.wide svg { max-height: 150px; }
+
+/* Draw-in: until a chart, tile or scorecard has started drawing in, its data marks and labels
+   wait unseen (only when motion is allowed; see golf.js). The skeleton is never hidden. */
+.drawin :is(svg.chart, svg.tile-svg):not(.drawn) :is(g.pen path, g.labels text:not(.axis)),
+.drawin .sc:not(.drawn) svg.mk path { opacity: 0; }
+/* lift.js's temporary layer (the draw-in, golf.js): small SVG copies of the marks above the chart, moved
+   only by transform and opacity. Positioned in the chart's host box; never takes a click. */
+.dl { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.dl > div, .dl-clip > div { position: absolute; }
+.dl-clip { overflow: hidden; }
+.dl-clip > div { left: 0; top: 0; width: 100%; height: 100%; }
+.dl svg { display: block; width: 100% !important; height: 100% !important; max-height: none !important; overflow: visible; }
+
+/* Best and worst (option a): the label is the title, the score beneath. Both cards share
+   the pair's rows (subgrid): a title row as tall as the taller title, then the frames, so the
+   titles top-align and the frames start on the same line even when one score wraps. Without
+   subgrid the cards simply top-align. */
+.holes .pair { align-items: start; grid-template-rows: auto auto; }
+.holes .pair .holecard { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+.holecard .res .nb { white-space: nowrap; }
+.holecard figcaption { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.holecard figcaption .printed-label { font-size: 13px; }
+
+/* Earliest tee: the sunrise. A watercolour sky and sun, baked into one small
+   sprite per theme (make-sky.mjs; cells c0-c4: night, first light, sunrise, the sun, its rays), in
+   an HTML layer behind the tile's SVG (after it in the page; the isolated .sr paints it underneath). The rise plays once as the tile draws
+   in, moving only transform and opacity: the skies cross-fade and the sun comes up from behind the
+   horizon (the layer's lower edge clips it). Nothing inside the SVG animates (WebKit would repaint
+   the whole SVG every frame). Without the draw-in (reduced motion, no IntersectionObserver)
+   it is simply the last frame. */
+.sr { position: relative; aspect-ratio: 160 / 104; isolation: isolate; }
+.tile .sr > svg { width: 100%; height: 100%; max-height: none; }
+.tile.w3 .sr, .tile.w5 .sr { max-width: calc(150px * 160 / 104); margin: 0 auto; }   /* as .tile.w3 svg's max-height */
+.sky { position: absolute; z-index: -1; left: 0; top: calc(28 / 104 * 100%); width: 100%; height: 50%; overflow: hidden; }
+.sky i { position: absolute; inset: 0; background: var(--sky-l) 0 0 / 100% 500% no-repeat; }
+@media (prefers-color-scheme: dark) { .sky i { background-image: var(--sky-d); } }
+/* held back until the tile is near (build-page.mjs LAZY_SKY) */
+.lz .sky:not(.near) i { background-image: none; }
+.sky .c1 { background-position-y: 25%; } .sky .c2 { background-position-y: 50%; } .sky .c3 { background-position-y: 75%; } .sky .c4 { background-position-y: 100%; }
+/* the last frame: the sun at its real height for the tee time (charts.mjs sunPlace sets --sun and
+   the skies' opacities on .sky; the defaults are the sprite as painted) */
+.sky .c0 { opacity: var(--o0, 0); }
+.sky .c1 { opacity: var(--o1, .25); }
+.sky .c2 { opacity: var(--o2, 1); }
+.sky .c3 { transform: var(--sun, none); }
+.sky .c4 { transform: var(--sun, none); opacity: var(--o4, 1); }
+/* before the draw-in: night, the sun below the horizon (32 of the sky's 52 units) */
+.drawin .sr:not(.rise) > svg.tile-svg:not(.drawn) ~ .sky :is(.c1, .c2, .c4) { opacity: 0; }
+.drawin .sr:not(.rise) > svg.tile-svg:not(.drawn) ~ .sky .c0 { opacity: 1; }
+.drawin .sr:not(.rise) > svg.tile-svg:not(.drawn) ~ .sky .c3 { transform: translateY(61.5%); }
+/* It starts as the tile starts drawing in (.rise, golf.js), or when it is shown drawn outright
+   (svg.drawn: the failsafe, or nothing to draw); both give the same animation, so it never restarts.
+   During the draw-in the tile's own marks are hidden and lift.js's copies (.dl, after the SVG) sit
+   above it; the sky, at z-index -1 in the isolated .sr, stays under both. */
+.drawin .sr.rise .sky i, .drawin svg.tile-svg.drawn ~ .sky i { animation: 2.8s cubic-bezier(.42, .1, .35, 1) .2s both; }
+.drawin .sr.rise .sky .c0, .drawin svg.tile-svg.drawn ~ .sky .c0 { animation-name: sr-c0; }
+.drawin .sr.rise .sky .c1, .drawin svg.tile-svg.drawn ~ .sky .c1 { animation-name: sr-c1; }
+.drawin .sr.rise .sky .c2, .drawin svg.tile-svg.drawn ~ .sky .c2 { animation-name: sr-c2; }
+.drawin .sr.rise .sky .c3, .drawin svg.tile-svg.drawn ~ .sky .c3 { animation-name: sr-c3; }
+.drawin .sr.rise .sky .c4, .drawin svg.tile-svg.drawn ~ .sky .c4 { animation-name: sr-c4; }
+@keyframes sr-c0 { 0% { opacity: 1; } 50%, 100% { opacity: var(--o0, 0); } }
+@keyframes sr-c1 { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: var(--o1, .25); } }
+@keyframes sr-c2 { 0%, 30% { opacity: 0; } 100% { opacity: var(--o2, 1); } }
+@keyframes sr-c3 { from { transform: translateY(61.5%); } to { transform: var(--sun, none); } }
+@keyframes sr-c4 { 0%, 80% { opacity: 0; transform: var(--sun, none); } 100% { opacity: var(--o4, 1); transform: var(--sun, none); } }
+/* for a frame strip: .sky.frame with --p (0 to 1) holds one moment of the rise */
+.sky.frame i { animation-play-state: paused !important; animation-delay: calc(var(--p) * -2.8s) !important; }
+
+/* Past years: the years in pencil just after "The year", the
+   shown one ringed in orange (the ring slides to the new year: src/years.js). Links, so a year
+   can be shared (?year=); arrow keys move between them. */
+.yh { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 0 0 6px; }
+.yh .printed-h { margin: 0; }
+.ys { display: flex; gap: 2px; }
+.ys a { position: relative; display: grid; place-items: center; min-width: 52px; min-height: 36px; font: 400 17px var(--hand); color: var(--ink-l); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ys a[aria-current] { color: var(--ink); }
+.ys a:focus-visible { outline: 1.5px dashed var(--ink); outline-offset: -2px; border-radius: 8px; }
+.ys a > span:last-child { position: relative; }
+.ys-ring { position: absolute; inset: 2px 0; pointer-events: none; }
+.ys-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@media (hover: hover) { .ys a:not([aria-current]):hover { color: var(--ink); } }
+/* The sticky year bar (2026-12-15: "a sticky header at the top so that while you scroll down
+   and view others, you can quickly change between years"). "The year" and its years stay at the
+   top of the screen while the charts and "<year>, in numbers" scroll under them: both are in
+   .block.year, the box it sticks within (build-page.mjs), and no ancestor is a scroll box (.card
+   clips). The bar spans the card, out over its padding (--cpad), on the card's own paper, so what
+   scrolls under it is hidden; its height never changes, so nothing moves when it sticks. Stuck
+   (.stuck, golf.js), a pencil hairline fades in under it where the paper ends. Below the safe
+   area on iPhone. years.js counts what is under it as off screen. A page with one year has no
+   switcher, and its heading doesn't stick.
+   Its top (--yh-top, 2026-12-16, on an iPhone): below the safe area; and on a phone in
+   portrait (a touch screen, narrow and upright: the page is under the status bar there) at least
+   20 px down even where the safe area is 0 (Safari with its address bar at the bottom), so a tap
+   on a year doesn't land in the top edge iOS takes as "scroll to the top". Not on a wide touch
+   screen (an unfolded phone, a tablet, landscape): Safari's own address bar is above the page
+   there. Stuck, the strip above it (::before, from the screen's top edge to the bar) is the
+   card's paper too, so nothing shows through, and the bar reads as one header from the top edge;
+   it fades in and out with the hairline. */
+.block.year { --yh-top: env(safe-area-inset-top, 0px); }
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 599px) { .block.year { --yh-top: max(env(safe-area-inset-top, 0px), 20px); } }
+.yh:has(> nav.ys) { position: sticky; top: var(--yh-top); z-index: 5; margin-left: calc(-1 * var(--cpad, 14px)); margin-right: calc(-1 * var(--cpad, 14px)); padding: 0 var(--cpad, 14px); background: var(--card) var(--grain); }
+.yh::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--wob-h) center / 100% 3px no-repeat; opacity: 0; transition: opacity 160ms cubic-bezier(.23, 1, .32, 1); pointer-events: none; }
+.yh.stuck::after { opacity: 1; }
+.yh:has(> nav.ys)::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--yh-top) + 1px); background: inherit; opacity: 0; visibility: hidden; transition: opacity 160ms cubic-bezier(.23, 1, .32, 1), visibility 0s 160ms; }
+.yh.stuck:has(> nav.ys)::before { opacity: 1; visibility: visible; transition: opacity 160ms cubic-bezier(.23, 1, .32, 1); }
+/* "<year>, in numbers" with its text under the stuck bar: its underline, peeking out below the
+   bar, fades (.cut, golf.js), so there's one underline under "The year", not two */
+.block.numbers > .printed-h::after { transition: opacity 120ms ease-out; }
+.yh.stuck ~ .block.numbers > .printed-h.cut::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .yh:has(> nav.ys)::before, .yh.stuck:has(> nav.ys)::before, .yh::after, .block.numbers > .printed-h::after { transition: none; } }
+/* one line on a narrow phone: the years give up a little width (52 to 40 px each) before the
+   switcher wraps under "The year" */
+.yh .printed-h { flex: none; }
+.ys { flex: 1 1 0; }
+.ys a { flex: 0 1 52px; min-width: 40px; }
+/* "<year>, in numbers" inside the year's section: the same spacing as when it followed it */
+.block.year { padding-bottom: 0; }
+.block.year > .block.numbers { margin-top: 12px; }
+/* what focus or a link brings into view inside the year lands below the bar, not under it
+   (--yh-h: the bar's height, golf.js) */
+.block.year figure, .block.year .hit, .block.numbers { scroll-margin-top: calc(var(--yh-top, 0px) + var(--yh-h, 36px) + 12px); }
+/* A slot this year lacks the data for keeps its place: a pencil dash and why (charts.mjs tiles). */
+.ptext.faint { fill: var(--ink-l); }
+.tile.empty figcaption { opacity: .6; }
+/* A ?year= link: the year's charts and tiles wait (at most 3 s) for its fragment (build-page.mjs). */
+.yr-wait .block.year .year-grid, .yr-wait .block.numbers .tiles, .yr-wait .yr-n { visibility: hidden; }
+/* The switch's lifted copies, like the draw-in's (.dl): a window for a count's strip of numbers. */
+.dl-win { position: absolute; overflow: hidden; }
+.dl-win > div { position: absolute; left: 0; top: 0; width: 100%; }
+
+/* The title: "Sam's golf season – 2026" in pencil above the header strip,
+   one line from 320 px: 24 px on phones (WCAG large text, for the orange's 3:1), shrinking to fit
+   below about 360 px (the text is about 12.3 em wide; the card's inside is 100vw - 60 px). Its year follows the year switch (years.js); hidden while a ?year= link
+   waits for its year, like the year's charts.
+   In the golfer's orange (--m-orange, their records and ball). A thin divider under it: the scorecard's light pencil hairline (--wob-h), not the ink rule. */
+.head h1.hd-t { margin: 0 0 8px; padding-bottom: 6px; font: 400 min(24px, calc((100vw - 60px) / 12.5))/1.15 var(--hand); letter-spacing: 0; color: var(--m-orange); white-space: nowrap; background: var(--wob-h) bottom / 100% 3px no-repeat; }
+@media (min-width: 700px) { .head h1.hd-t { font-size: 28px; margin-bottom: 10px; padding-bottom: 8px; } }
+@media (min-width: 1100px) { .head h1.hd-t { font-size: 34px; margin-bottom: 12px; padding-bottom: 10px; } }
+
+/* Kalam (option B): 700 for the title, the big numbers, the
+   scores, the stat values and the labels; 400 for the small text (notes, axes, legends, the
+   scorecard's hole, par and putts rows). A real bold, so no faux-bold stroke. */
+.head h1.hd-t, .hd-big, .hd-where, .sc tr.me .pv-n, .ptext.hero, .holecard .res, .printed-label, .printed-h, .tile figcaption { font-weight: 700; -webkit-text-stroke: 0; }
+.tile figcaption .legend { font-weight: 400; }
+
+/* The year's round count in the Every round caption (option A): pencil, in
+   the chart's blue, the number larger; the nine-hole and unfinished counts quieter, then the ring's
+   legend at the end of the row. On phones the count stays beside "Every round" and the rest takes
+   a second line (.br), in every year, so a year switch never changes the caption's height. */
+.tile figcaption.rnc { justify-content: flex-start; gap: 0; }
+.tile figcaption .rn { margin-left: .5em; font-family: var(--hand); color: var(--m-blue); font-size: 1.25em; text-transform: none; letter-spacing: 0; -webkit-text-stroke: 0; white-space: nowrap; }
+.tile figcaption .rn b { font-weight: normal; font-size: 1.35em; }
+.tile figcaption .rn-aside { margin-left: .5em; margin-right: auto; font-family: var(--hand); font-style: normal; color: var(--printed-q); text-transform: none; letter-spacing: 0; -webkit-text-stroke: 0; white-space: nowrap; }
+.tile figcaption .br { display: none; }
+@media (max-width: 639px) {
+  .tile figcaption .br { display: block; flex-basis: 100%; height: 0; }
+  .tile figcaption .rn-aside { margin-left: 0; }
+  .tile figcaption .rn-aside:empty::before { content: '\200b'; }   /* the second line holds its height with nothing in it */
+}
+/* The Putts per hole tile's watercolour flag in its hole (charts.mjs flagInHole): the course renderer's
+   greens (ground.js GPAL collar and green), pigments a little lighter on the dark paper. */
+.wcp { --wc-collar: #9ccc6c; --wc-green: #4f9e48; --wc-shadow: #3d5a6c; --wc-flag: #d8433a; --wc-cup: #2a2620; --wc-liner: #f4f1ea; --wc-ball: #f7f4ec; --wc-ballsh: #8a8f9a; --wc-stick: #4b4a47; }
+.wcp .wc-op { opacity: .62; }
+@media (prefers-color-scheme: dark) {
+  .wcp { --wc-collar: #a4c482; --wc-green: #8fbf6e; --wc-shadow: #0b1014; --wc-flag: #f0675d; --wc-cup: #0a0908; --wc-ball: #ecebe6; --wc-ballsh: #6d7380; --wc-stick: #cfccc4; }
+  .wcp .wc-op { opacity: .5; }
+}

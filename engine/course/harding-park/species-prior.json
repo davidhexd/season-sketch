@@ -1,0 +1,76 @@
+{
+ "source": "GBIF.org occurrence search, CC0 1.0 and CC BY 4.0 records, 2026-12-15",
+ "records": 169,
+ "prior": [
+  {
+   "species": "Salix lasiolepis",
+   "family": "Salicaceae",
+   "genus": "Salix",
+   "count": 33,
+   "gbifKey": 5372744
+  },
+  {
+   "species": "Quercus agrifolia",
+   "family": "Fagaceae",
+   "genus": "Quercus",
+   "count": 22,
+   "gbifKey": 2880791
+  },
+  {
+   "species": "Eucalyptus globulus",
+   "family": "Myrtaceae",
+   "genus": "Eucalyptus",
+   "count": 20,
+   "gbifKey": 3176787
+  },
+  {
+   "species": "Cupressus macrocarpa",
+   "family": "Cupressaceae",
+   "genus": "Cupressus",
+   "count": 17,
+   "gbifKey": 2684070
+  },
+  {
+   "species": "Aesculus californica",
+   "family": "Sapindaceae",
+   "genus": "Aesculus",
+   "count": 15,
+   "gbifKey": 3189813
+  },
+  {
+   "species": "Corylus cornuta",
+   "family": "Betulaceae",
+   "genus": "Corylus",
+   "count": 9,
+   "gbifKey": 2876032
+  },
+  {
+   "species": "Leptospermum laevigatum",
+   "family": "Myrtaceae",
+   "genus": "Leptospermum",
+   "count": 6,
+   "gbifKey": 3181709
+  },
+  {
+   "species": "Pinus radiata",
+   "family": "Pinaceae",
+   "genus": "Pinus",
+   "count": 6,
+   "gbifKey": 5285727
+  },
+  {
+   "species": "Salix lucida",
+   "family": "Salicaceae",
+   "genus": "Salix",
+   "count": 5,
+   "gbifKey": 5372604
+  },
+  {
+   "species": "Quercus chrysolepis",
+   "family": "Fagaceae",
+   "genus": "Quercus",
+   "count": 3,
+   "gbifKey": 2879984
+  }
+ ]
+}

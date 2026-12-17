@@ -28,6 +28,12 @@ import GLYPHS from './ems-glyphs.js';
   const ease = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let uid = 0;
+  // Seeded randomness (mulberry32 on a string hash), so prepare()/render() stay deterministic.
+  const rng = str => {
+    let a = 2166136261;
+    for (const ch of str) a = Math.imul(a ^ ch.charCodeAt(0), 16777619);
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  };
 
   // ---------- value ----------
   const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
@@ -180,7 +186,14 @@ import GLYPHS from './ems-glyphs.js';
         const len = rub.getTotalLength(); rub.setAttribute('stroke-dasharray', `${len} ${len}`); rub.setAttribute('stroke-dashoffset', len);
         const dur = .16 + bw / 260;
         const smd = el('rect', { x: bx - 2, y: top + 2, width: bw + 4, height: bot - top, class: 'smudge', filter: `url(#sm${id})`, opacity: 0 }, smudges);
-        const cr = [0, 1, 2].map(k => el('path', { d: `M${bx + bw * (.2 + .3 * k)},${bot + 5 + (k % 2) * 2} q1.6,-1.6 3.2,0 q-1,1.6 -3.2,0`, class: 'crumb', opacity: 0 }, crumbs));
+        // Eraser crumbs: 2-5 per field, at most today's size (3.2 wide), anywhere across the
+        // field in the band under the line; each appears as the eraser passes it.
+        const r = rng(`${s.k}:${s.n}>${newSlots.find(x => x.k === s.k)?.n ?? ''}`);
+        const cr = Array.from({ length: 2 + Math.floor(r() * 4) }, () => {
+          const fx = .1 + .8 * r(), z = .5 + .5 * r(), x = bx + bw * fx - 1.6 * z, y = bot + 5 + 2 * r(), q = v => (v * z).toFixed(2);
+          const c = el('path', { d: `M${x.toFixed(1)},${y.toFixed(1)} q${q(1.6)},${q(-1.6)} ${q(3.2)},0 q${q(-1)},${q(1.6)} ${q(-3.2)},0`, class: 'crumb', opacity: 0 }, crumbs);
+          return { c, at: fx };
+        });
         erases.push({ rub, len, s0: t, s1: t + dur, smd, cr });
         t += dur + .04;
       }
@@ -221,7 +234,7 @@ import GLYPHS from './ems-glyphs.js';
         e.rub.setAttribute('stroke-dashoffset', e.len * (1 - p));
         // Smudge builds while rubbing and fades out after the rewrite.
         e.smd.setAttribute('opacity', (.1 * ease(p) * fade).toFixed(3));
-        e.cr.forEach((c, k) => c.setAttribute('opacity', (p > .3 + k * .2 ? .65 * fade : 0).toFixed(2)));
+        e.cr.forEach(({ c, at }) => c.setAttribute('opacity', (p > at ? .65 * fade : 0).toFixed(2)));
         if (p > 0 && p < 1) { tip = e.rub.getPointAtLength(e.len * p); f = 1; alpha = 1; }
       }
       for (const w of P.writes) {

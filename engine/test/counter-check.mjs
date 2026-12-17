@@ -9,7 +9,9 @@
 // number of fields erased; the strokes and labels equal a fresh set() of the new value; the first
 // stroke starts at x = 0 (within .5 units); nothing is left of the old layer or the smudges; and
 // the eraser's leftover strokes fade out (no step over .15 opacity between 50 ms samples, at 0
-// before they're cleared) instead of vanishing in one frame (2026-12-17).
+// before they're cleared) instead of vanishing in one frame (2026-12-17); the eraser crumbs are
+// 2-5 per erased field, none wider than 3.2 units, in the band under the line, and the same on a
+// second play of the same tick (seeded, 2026-12-17).
 // Exit 1 on any failure.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -42,6 +44,10 @@ window.__out = CASES.map(([name, a, b, want]) => {
   const from = since(0, a), to = since(0, b);
   const s = mk(), c = card(s, { size: 15, base: 17, gap: 4 }); c.set(from);
   const end = c.prepare(from, to), erased = s.querySelector('mask g').children.length, old = s.querySelector('g.graphite[mask]');
+  const crumbs = [...s.querySelectorAll('path.crumb')], boxes = crumbs.map(p => p.getBBox());
+  const s3 = mk(), c3 = card(s3, { size: 15, base: 17, gap: 4 }); c3.set(from); c3.prepare(from, to);
+  const crumbInfo = { n: crumbs.length, maxW: Math.max(...boxes.map(b => b.width)), minY: Math.min(...boxes.map(b => b.y)), maxY: Math.max(...boxes.map(b => b.y + b.height)),
+    same: [...s3.querySelectorAll('path.crumb')].map(p => p.getAttribute('d')).join('|') === crumbs.map(p => p.getAttribute('d')).join('|') };
   let op = 1, jump = 0, atClear = null;
   for (let t = 0; t <= end + .05; t += .05) {
     const had = old.children.length; c.render(t);
@@ -50,7 +56,7 @@ window.__out = CASES.map(([name, a, b, want]) => {
   }
   const got = ink(s), leftovers = s.querySelector('g.graphite[mask]').children.length + s.querySelector('g.smudges').children.length;
   const f = mk(), c2 = card(f, { size: 15, base: 17, gap: 4 }); c2.set(to); const fresh = ink(f);
-  return { name, want, erased, same: got.d === fresh.d, labels: labels(s) === labels(f), left: got.left, leftovers, jump, atClear };
+  return { name, want, erased, same: got.d === fresh.d, labels: labels(s) === labels(f), left: got.left, leftovers, jump, atClear, crumbInfo };
 });
 </script>`;
 
@@ -74,8 +80,12 @@ if (!out) { console.error('counter-check: the page did not run'); bad++; }
 for (const r of out || []) {
   const why = [r.erased !== r.want && `erased ${r.erased}, want ${r.want}`, !r.same && 'strokes differ from a fresh drawing', !r.labels && 'labels differ',
     (r.left == null || Math.abs(r.left) > .5) && `first stroke at x ${r.left?.toFixed(2)}`, r.leftovers && `${r.leftovers} leftovers`,
-    r.jump > .15 && `leftover strokes drop ${r.jump.toFixed(2)} opacity in one step`, r.atClear == null ? 'leftover strokes never cleared' : r.atClear > .01 && `leftover strokes cleared at opacity ${r.atClear.toFixed(2)}`].filter(Boolean);
-  console.log(`${why.length ? 'FAIL' : 'ok  '} ${r.name}: erased ${r.erased}${why.length ? ' (' + why.join('; ') + ')' : ''}`);
+    r.jump > .15 && `leftover strokes drop ${r.jump.toFixed(2)} opacity in one step`, r.atClear == null ? 'leftover strokes never cleared' : r.atClear > .01 && `leftover strokes cleared at opacity ${r.atClear.toFixed(2)}`,
+    (r.crumbInfo.n < 2 * r.erased || r.crumbInfo.n > 5 * r.erased) && `${r.crumbInfo.n} crumbs for ${r.erased} fields`,
+    r.crumbInfo.maxW > 3.21 && `a crumb ${r.crumbInfo.maxW.toFixed(2)} wide (max 3.2)`,
+    (r.crumbInfo.minY < 17 + 15 * .12 + 3.3 || r.crumbInfo.maxY > 17 + 15 * .12 + 8) && `crumbs outside the band (y ${r.crumbInfo.minY.toFixed(1)}-${r.crumbInfo.maxY.toFixed(1)})`,
+    !r.crumbInfo.same && 'crumbs differ on a second play'].filter(Boolean);
+  console.log(`${why.length ? 'FAIL' : 'ok  '} ${r.name}: erased ${r.erased}, ${r.crumbInfo.n} crumbs${why.length ? ' (' + why.join('; ') + ')' : ''}`);
   bad += why.length ? 1 : 0;
 }
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);   // Chrome and its profile go on every exit (lib/tmpdir.mjs)

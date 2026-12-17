@@ -50,8 +50,12 @@ class FixturesTest(unittest.TestCase):
                     self.assertTrue(e["problem"] and "regex" not in e["problem"], e)
 
     def test_examples_are_fixtures(self):
-        for name in ("rounds.json", "rounds.example.json", "rounds-scores.json", "rounds-shots.json"):
+        for name in ("rounds.json", "rounds.example.json", "rounds-scores.json"):
             self.assertEqual(check(json.loads((ROOT / "examples" / name).read_text()), now=NOW)["errors"], [], name)
+        # The generated history runs to 13 December 2026, after NOW: checked as of the day after.
+        shots = check(json.loads((ROOT / "examples/rounds-shots.json").read_text()), now=datetime(2026, 12, 14, 12, tzinfo=timezone.utc))
+        self.assertEqual(shots["errors"], [])
+        self.assertEqual(shots["warnings"], [])
 
 
 class MessagesTest(unittest.TestCase):
@@ -82,7 +86,7 @@ class MessagesTest(unittest.TestCase):
         self.assertEqual(set(self.problems(d)), {"/rounds/0/holes/2/strokes", "/rounds/1/holes/0/puts", "/rounds/1/holes/4/strokes"})
 
     def test_warnings_and_skips(self):
-        d = json.loads((ROOT / "examples/rounds-shots.json").read_text())
+        d = json.loads((ROOT / "tests/fixtures/rounds-shots-one.json").read_text())
         # A course near Greenwich, where a swapped [lon, lat] pair is still in range.
         r0 = d["rounds"][0]
         dlat, dlon = 51.47 - 37.7, -0.01 + 122.4

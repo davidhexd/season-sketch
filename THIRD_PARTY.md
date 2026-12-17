@@ -10,6 +10,8 @@ Our own code is MIT ([LICENSE](LICENSE)). Season Sketch also uses or ships the f
 | EMS Tech single-stroke glyphs (Sheldon B. Michaels, derived from Architects Daughter) | `engine/src/ems-glyphs.js` | SIL Open Font License 1.1 |
 | Sample course data for Pebble Beach Golf Links | `engine/course/pebble-beach/` | OpenStreetMap data under the ODbL; USGS 3DEP, NHD and USDA NAIP public domain; a GBIF summary. See its [NOTICE](engine/course/pebble-beach/NOTICE.md). |
 | Sample course data for TPC Harding Park | `engine/course/harding-park/` | OpenStreetMap data under the ODbL; USGS 3DEP, NHD and USDA NAIP public domain; a GBIF summary. See its [NOTICE](engine/course/harding-park/NOTICE.md). |
+| Course data for the example history's home course, Chambers Bay | `engine/course/chambers-bay/` | OpenStreetMap data under the ODbL; USGS 3DEP, NHD and USDA NAIP public domain; a GBIF summary. See its [NOTICE](engine/course/chambers-bay/NOTICE.md). |
+| Course maps for the example history's trips: Edgewood Tahoe, TPC Scottsdale, TPC Sawgrass, the Old Course at St Andrews | `engine/course/edgewood-tahoe/`, `tpc-scottsdale/`, `tpc-sawgrass/`, `st-andrews-old/` | OpenStreetMap data under the ODbL. See each folder's NOTICE.md. |
 
 ## Data tables adapted from other projects
 

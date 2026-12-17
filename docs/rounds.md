@@ -14,7 +14,7 @@ Errors block the build. Warnings and skipped rounds don't; the build lists them 
 - [examples/rounds.json](../examples/rounds.json): the shortest file, scores only.
 - [examples/rounds.example.json](../examples/rounds.example.json): a format-1 file with more fields.
 - [examples/rounds-scores.json](../examples/rounds-scores.json): scores only from two apps, a back nine, a picked-up hole, a date-only round, and a full 18 last (the round the page features).
-- [examples/rounds-shots.json](../examples/rounds-shots.json): shots, putts, a penalty drop, a pin, tee ratings, a UTC time with its time zone, and metres.
+- [examples/rounds-shots.json](../examples/rounds-shots.json): three made-up seasons (2024–2026, 121 rounds) of a fictional golfer on five real courses, with every shot, putts, penalty drops, pins, tee ratings, local times with their time zones, and metres. It's written by `tools/gen-example.py` ([sample-data.md](sample-data.md)).
 
 ## Format 2
 

@@ -1,0 +1,76 @@
+{
+ "source": "GBIF.org occurrence search, CC0 1.0 and CC BY 4.0 records, 2026-12-17",
+ "records": 25,
+ "prior": [
+  {
+   "species": "Corylus cornuta",
+   "family": "Betulaceae",
+   "genus": "Corylus",
+   "count": 3,
+   "gbifKey": 2876032
+  },
+  {
+   "species": "Pseudotsuga menziesii",
+   "family": "Pinaceae",
+   "genus": "Pseudotsuga",
+   "count": 2,
+   "gbifKey": 2685796
+  },
+  {
+   "species": "Acer macrophyllum",
+   "family": "Sapindaceae",
+   "genus": "Acer",
+   "count": 2,
+   "gbifKey": 3189835
+  },
+  {
+   "species": "Acer platanoides",
+   "family": "Sapindaceae",
+   "genus": "Acer",
+   "count": 2,
+   "gbifKey": 3189846
+  },
+  {
+   "species": "Salix lucida",
+   "family": "Salicaceae",
+   "genus": "Salix",
+   "count": 2,
+   "gbifKey": 5372604
+  },
+  {
+   "species": "Thuja plicata",
+   "family": "Cupressaceae",
+   "genus": "Thuja",
+   "count": 1,
+   "gbifKey": 2684171
+  },
+  {
+   "species": "Tsuga mertensiana",
+   "family": "Pinaceae",
+   "genus": "Tsuga",
+   "count": 1,
+   "gbifKey": 2687201
+  },
+  {
+   "species": "Tsuga heterophylla",
+   "family": "Pinaceae",
+   "genus": "Tsuga",
+   "count": 1,
+   "gbifKey": 2687210
+  },
+  {
+   "species": "Quercus robur",
+   "family": "Fagaceae",
+   "genus": "Quercus",
+   "count": 1,
+   "gbifKey": 2878688
+  },
+  {
+   "species": "Quercus garryana",
+   "family": "Fagaceae",
+   "genus": "Quercus",
+   "count": 1,
+   "gbifKey": 2879260
+  }
+ ]
+}

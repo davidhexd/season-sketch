@@ -26,7 +26,8 @@ def example(name):
 
 class Format2MapperTest(unittest.TestCase):
     def test_shots_example(self):
-        g = mapped(example("rounds-shots.json"))
+        # The one-round shots file that was the example before the generated history (tools/gen-example.py).
+        g = mapped(json.loads((ROOT / "tests/fixtures/rounds-shots-one.json").read_text()))
         (r,) = g["rounds"]
         # UTC times become the course's local time, and the date and id follow it.
         self.assertEqual(r["start"], "2026-05-23T10:05:00-07:00")

@@ -51,7 +51,7 @@ The last round's best and worst holes are rendered in 3D when the round has shot
 - macOS: `brew install libavif webp`
 - Debian/Ubuntu: `apt install chromium libavif-bin webp`
 
-Without them, or with `--no-3d`, those holes are 2D sketches, and the build says which tools to install. Earlier rounds keep their 2D sketches. The examples in `examples/` use a made-up course, so they draw 2D sketches even with the tools installed; the sample (`engine/fixture/pebble-beach.json`, a real course) shows 3D.
+Without them, or with `--no-3d`, those holes are 2D sketches, and the build says which tools to install. Earlier rounds keep their 2D sketches. `examples/rounds-shots.json` shows 3D: its last round is at a course whose map, elevation and imagery are bundled. `examples/rounds-scores.json` has no shots, so it has no 3D holes.
 
 ## What a page reveals
 

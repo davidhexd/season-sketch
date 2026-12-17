@@ -99,11 +99,16 @@ let want = null;   // the hole waiting to open live once the page is quiet (belo
 const net = navigator.connection, frugal = !!(net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || '')));
 // Opening a hole waits for the overview being painted (one renderer: a paint would close it), and
 // no paint starts while an open is pending (below); a failed open lets the held-back holes paint.
-// A hole that opened in the palette from before a theme switch (the switch came while it loaded) is
-// rethemed once open (retheme(), below).
+// A theme switch while a hole loads: the repaint it queued was dropped (an open was pending), and the
+// hole may have opened in the old palette, so once the opens are done anything in the old palette is
+// rethemed (retheme(), below), a tapped hole's flyover kept.
 let opening = 0;
 const start = (fig, opts) => { opening++; const was = scheme.matches; return painting.then(load).then(m => m.open(fig, opts)).catch(err => { if (!hasGL()) no3d(); else { fig.classList.add('no3d'); console.error(err); } })
-  .finally(() => { opening--; if (scheme.matches !== was && !opening && fig.classList.contains('live')) retheme(); else if (!opening && !anyLive()) paintPast(); }); };
+  .finally(() => {
+    opening--; if (opening) return;
+    if (scheme.matches !== was || stale()) retheme(!!opts?.autoplay && fig.classList.contains('live'));
+    else if (!anyLive()) paintPast();
+  }); };
 const warm = (fig, build) => load().then(m => m.prepare(fig, { build, quiet: () => new Promise(ok => whenQuiet(ok)) })).catch(() => { if (!hasGL()) no3d(); });
 const bindHole = fig => {
   fig.dataset.bound = '1';   // (rounds.js binds the holes it puts in the page unless already bound)
@@ -176,14 +181,23 @@ if (pastFigs.length) document.addEventListener('golf3d:closed', () => paintPast(
 // shares the renderer and waits while a hole is live, so the live hole is closed first and reopened
 // once the paints are done. (Before, hole3d.js reopened it at once and the repaint waited for it to
 // close: the other hole kept its old-palette overview until the live one was scrolled far away.)
-// rounds.js queues its own holes' repaint on the same event; the reopen waits for that too.
-function retheme() {
+// The repaint goes out as golf3d:closed, so the round picker's holes (rounds.js) are repainted too.
+// The reopen waits until no paint is queued: a second switch mid-paint queues more, and the hole it
+// closed (reopen) is kept for that wait. autoplay: the hole was tapped and loading (start()).
+let reopen = null;
+const stale = () => !frugal && [...document.querySelectorAll('.holecard.past[data-painted]')].some(f => paintable(f) && f.dataset.painted[0] !== (scheme.matches ? 'd' : 'l'));
+function retheme(autoplay = false) {
   const f = document.querySelector('.holecard.live');
-  if (f) mod?.close();
-  paintPast();
-  if (f) setTimeout(() => painting.then(() => { if (f.isConnected && !anyLive() && !opening) start(f); }));   // after every listener
+  if (f) { mod?.close(); reopen = { fig: f, autoplay }; }
+  document.dispatchEvent(new Event('golf3d:closed'));
+  const settled = () => { const p = painting; p.then(() => {
+    if (p !== painting) return settled();   // more was queued meanwhile
+    const r = reopen; reopen = null;
+    if (r && r.fig.isConnected && !anyLive() && !opening) start(r.fig, { autoplay: r.autoplay });
+  }); };
+  setTimeout(settled);   // after every listener of this switch has queued its paint
 }
-scheme.addEventListener('change', retheme);
+scheme.addEventListener('change', () => retheme());
 if (!frugal && figs.length && 'IntersectionObserver' in window) {
   const begin = async () => {
     await paintPast();   // the sketch-first holes' overviews first: painting closes a live hole

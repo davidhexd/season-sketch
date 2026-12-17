@@ -12,7 +12,7 @@
 // Also (review of part 2): opened on an earlier round (?round=), the home holes aren't painted
 // while they're out of the page, and come back painted at full size; with rounds.js loaded, a
 // theme switch repaints each home hole once; a hole open live stays live through a theme switch
-// and every hole is repainted in the new palette;
+// and every hole is repainted in the new palette, after two quick switches too;
 // a tap while the overviews paint starts its flyover (layout-check found it closed by a paint).
 // Loads emulate reduced motion except one (the fade path). Save-Data isn't emulated (golf.js's
 // frugal path skips painting before it starts: the sketch until a tap).
@@ -106,6 +106,20 @@ const waitFor = async (tab, expr, ms) => { for (const t0 = Date.now(); Date.now(
     check('a hole open live stays live through a theme switch', live && await tab.ev(`(${FIGS})[0].classList.contains('live')`), `live before: ${live}`);
     check('...and every hole\'s overview is repainted in the new palette', back, JSON.stringify(painted));
     await media(tab, 'light');
+
+    // Two switches in quick succession while a hole is live (review, 2026-12-16: the second one's
+    // repaint was dropped behind the reopen, leaving an overview in the first switch's palette).
+    for (const gap of [500, 2500]) {
+      await load(tab, 1280, 'light');
+      await waitFor(tab, `(${state}).every(f => f.painted && f.snap)`, 90000);
+      await tab.ev(`(() => { (${FIGS})[0].scrollIntoView({ block: 'center' }); return 1; })()`);
+      await waitFor(tab, `(${FIGS})[0].classList.contains('live')`, 30000);
+      await media(tab, 'dark'); await sleep(gap); await media(tab, 'light');
+      const END = `(${FIGS})[0].classList.contains('live') && (${FIGS}).every(f => (f.dataset.painted || '').startsWith('l'))`;
+      const ok = await waitFor(tab, END, 90000) && (await sleep(3000), await tab.ev(END));
+      const got = await tab.ev(`(${FIGS}).map(f => (f.classList.contains('live') ? 'live ' : '') + (f.dataset.painted || '-'))`);
+      check(`two switches ${gap} ms apart: every overview in the last palette, the hole live again`, ok, JSON.stringify(got));
+    }
 
     // A tap while the overviews are still being painted: the flyover starts (a paint would close it).
     await load(tab, 1280, 'light');

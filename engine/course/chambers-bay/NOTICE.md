@@ -1,6 +1,6 @@
 # Example course data: Chambers Bay, University Place, Washington
 
-This folder is the course seed for the example history's home course (`examples/rounds-shots.json`, written by `tools/gen-example.py`). With it, a build of the example draws this course's holes, and renders its last round's two 3D holes (Nos. 15 and 18), without downloading anything. The golfer, scores and shots are made up: each shot is placed on this map by the generator, not where any ball went. The card's pars and lengths are taken from the map, and the tee rating and slope are round, plausible numbers, not the published ones.
+This folder is the course seed for the example history's home course (`examples/rounds-shots.json`, written by `tools/gen-example.py`). With it, a build of the example draws this course's holes, and renders its last round's two 3D holes (Nos. 15 and 18), without downloading anything. The golfer, scores and shots are made up: each shot is placed on this map by the generator, not where any ball went. The card's pars and lengths are taken from the map, and the back tee's rating and slope are round, plausible numbers, not the published ones.
 
 | File | Source | Licence |
 |---|---|---|

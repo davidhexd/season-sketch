@@ -4,9 +4,9 @@
 
 [`examples/rounds-shots.json`](../examples/rounds-shots.json) is written by `tools/gen-example.py` (`python3 tools/gen-example.py --summary`). It's the example to build first: `./season-sketch build examples/rounds-shots.json --open`.
 
-- **The golfer is made up.** "Sam Sample" plays three seasons, 2024 to 2026, with 38, 42 and 41 rounds. The Handicap Index falls from about 18 to 13. It's computed from the rounds as WHS does: the best 8 of the last 20 differentials.
+- **The golfer is made up.** "Sam Sample" plays three seasons, 2024 to 2026, with 38, 42 and 41 rounds. The Handicap Index falls from about 18 to 14. It's computed from the rounds as WHS does: the best 8 of the last 20 differentials.
 - **The courses are real; the rounds aren't.** Most rounds are at Chambers Bay, the golfer's home course, a public links in Washington. Trips go to TPC Scottsdale, TPC Sawgrass, Edgewood Tahoe and the Old Course at St Andrews. Every score and shot is generated. Each shot is placed on the course's OpenStreetMap geometry, so the holes draw on the real map, but it isn't where anyone's ball went.
-- **The cards are approximate.** Pars and lengths come from the map, not the official card. Tee ratings and slopes are round, plausible stand-ins, not the published ones.
+- **The cards are approximate.** Pars and lengths come from the map, not the official card. The map's hole lines start at the back tees, so every round is played from them (7,000–7,600 yards). Their ratings and slopes are round, plausible stand-ins, not the published ones.
 - **It builds offline.** Each course's map is bundled under `engine/course/<slug>/` (OpenStreetMap, ODbL; see each NOTICE.md). The last round, at Chambers Bay, is set so that its best and worst holes are Nos. 15 and 18, whose elevation, imagery, trees, buildings and water are bundled too. So the 3D holes download nothing.
 - **Deterministic:** the script is seeded and reads no clock, so a rerun writes the same file.
 

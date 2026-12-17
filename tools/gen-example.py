@@ -40,20 +40,21 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / "engine" / "course"
 SEED = 20261216
 
-# The courses: real places, a made-up golfer. Tee ratings and slopes are round, plausible
-# numbers for a middle tee, not the courses' published ratings. Pars and lengths come from
+# The courses: real places, a made-up golfer. The OSM hole lines start at the back tees (each
+# card is 7,000-7,600 yards), so the tee is the back tee, and its rating and slope are round,
+# plausible numbers for that length, not the courses' published ratings. Pars and lengths come from
 # OpenStreetMap (each hole's par tag and line), not the official card.
 COURSES = {
     "chambers-bay": dict(name="Chambers Bay", short="Chambers Bay", tz="America/Los_Angeles",
-                         location=(47.2005, -122.5715), tee="Sand", rating=72.2, slope=133),
+                         location=(47.2005, -122.5715), tee="Chambers", rating=76.0, slope=141),
     "edgewood-tahoe": dict(name="Edgewood Tahoe Golf Course", short="Edgewood Tahoe", tz="America/Los_Angeles",
-                           location=(38.9665, -119.9405), tee="Blue", rating=72.6, slope=136),
+                           location=(38.9665, -119.9405), tee="Black", rating=75.0, slope=140),
     "tpc-scottsdale": dict(name="TPC Scottsdale Stadium Course", short="TPC Scottsdale", tz="America/Phoenix",
-                           location=(33.6420, -111.9110), tee="White", rating=71.0, slope=128),
+                           location=(33.6420, -111.9110), tee="TPC", rating=74.6, slope=138),
     "tpc-sawgrass": dict(name="TPC Sawgrass Players Stadium Course", short="TPC Sawgrass", tz="America/New_York",
-                         location=(30.1980, -81.3945), tee="Blue", rating=72.4, slope=138),
+                         location=(30.1980, -81.3945), tee="TPC", rating=75.8, slope=145),
     "st-andrews-old": dict(name="The Old Course, St Andrews", short="St Andrews Old", tz="Europe/London",
-                           location=(56.3480, -2.8120), tee="White", rating=72.0, slope=132),
+                           location=(56.3480, -2.8120), tee="Championship", rating=74.0, slope=134),
 }
 HOME = "chambers-bay"
 # Per course, hole number -> the OSM way to play, where the map's nearest way is another course's.
@@ -80,6 +81,11 @@ SKILL = [(date(2024, 1, 1), 19.6), (date(2025, 1, 1), 17.6), (date(2025, 9, 1), 
 
 YD = 1.09361
 # Full-swing clubs and their typical total distance in metres for this golfer.
+# The most any shot with a club may travel (metres): the generator asserts it.
+CLUB_MAX = {"Driver": 265, "3 Wood": 235, "4 Hybrid": 205, "5 Iron": 190, "6 Iron": 180, "7 Iron": 170, "8 Iron": 160,
+            "9 Iron": 150, "Pitching Wedge": 135, "Gap Wedge": 120, "Sand Wedge": 100, "Lob Wedge": 75}
+PUTT_MAX = 30   # metres: a putt starts on the green
+REACH = 175     # what a fair full shot after the tee covers, for counting the shots a hole needs
 CLUBS = [("Driver", 205), ("3 Wood", 185), ("4 Hybrid", 165), ("5 Iron", 152), ("6 Iron", 143), ("7 Iron", 134),
          ("8 Iron", 125), ("9 Iron", 115), ("Pitching Wedge", 103), ("Gap Wedge", 90), ("Sand Wedge", 74), ("Lob Wedge", 52)]
 
@@ -157,6 +163,29 @@ def along(P, d):
         d -= s
 
 
+def progress(P, p):
+    """How far along the line (metres from the tee) the point nearest p is."""
+    best, run = (float("inf"), 0.0), 0.0
+    for i in range(len(P) - 1):
+        a, b = P[i], P[i + 1]
+        L = dist(a, b) or 1e-9
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (L * L)))
+        q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        if dist(p, q) < best[0]:
+            best = (dist(p, q), run + t * L)
+        run += L
+    return best[1]
+
+
+def within(a, b, d):
+    """b, or the point d metres from a toward b when b is further: a shot never outruns its club."""
+    return b if dist(a, b) <= d else toward(a, b, d)
+
+
+class NeedMore(Exception):
+    """The hole's score leaves too few shots for its length (or for the ball to reach the green)."""
+
+
 def right(p, u, mm):
     """mm metres to the golfer's right, facing u."""
     return (p[0] + u[1] * mm, p[1] - u[0] * mm)
@@ -185,13 +214,14 @@ def skill_on(day: date) -> float:
 
 
 # Score against par on one hole (birdie, par, bogey, double, triple, quadruple), for golfers
-# from about a 6 to about a 26 handicap; a hole's mean picks a blend of the two nearest rows.
+# from about a 6 to about a 30 handicap (from the back tees); a hole's mean picks a blend of the two nearest rows.
 SHAPES = [
     [0.08, 0.58, 0.27, 0.06, 0.01, 0.00],
     [0.05, 0.44, 0.37, 0.11, 0.025, 0.005],
     [0.03, 0.32, 0.41, 0.18, 0.05, 0.01],
     [0.02, 0.24, 0.41, 0.24, 0.07, 0.02],
     [0.01, 0.15, 0.37, 0.31, 0.12, 0.04],
+    [0.005, 0.09, 0.29, 0.33, 0.19, 0.095],
 ]
 SHAPE_MEAN = [sum((k - 1) * p for k, p in enumerate(row)) / sum(row) for row in SHAPES]
 
@@ -278,6 +308,16 @@ def centroid(P):
     return (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))
 
 
+def reachable_water(course, P, p, reach=250):
+    """The water edge nearest the landing spot p, within 90 m of it and within a drive of the tee."""
+    best = None
+    for W in course.polys["water"]:
+        for q in W:
+            if dist(P[0], q) <= reach and dist(p, q) < 90 and (best is None or dist(p, q) < best[0]):
+                best = (dist(p, q), q, W)
+    return best and best[1:]
+
+
 def water_near(course, p, within=60):
     best = None
     for W in course.polys["water"]:
@@ -317,11 +357,12 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
         short_hole = L < 300
         club = "3 Wood" if short_hole or rng.random() < 0.12 else "Driver"
         D = (rng.gauss(205, 16) if club == "Driver" else rng.gauss(185, 12))
-        D = min(D, L - 70)
+        D = min(D, L - 70, 245 if club == "Driver" else 215)
         p, u = along(P, D)
-        if penalty == "water" and water_near(course, p, 90):
-            _, q, W = water_near(course, p, 90)
-            to = toward(q, centroid(W), 4)
+        wet = reachable_water(course, P, p, CLUB_MAX[club] - 5) if penalty == "water" else None
+        if wet:
+            q, W = wet
+            to = toward(q, centroid(W), 3)
             add("tee", club, to, "water")
             drop = toward(q, p, 6)
             pens.append({"strokes": 1, "kind": "water", "frm": course.ll(to), "drop": course.ll(drop), "after_shot": 1})
@@ -331,7 +372,7 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
         elif penalty:
             # A big hook into the trees: out of bounds, dropped at the edge of the fairway (2 strokes).
             hook = rng.choice([-1, -1, 1])
-            to = right(p, u, hook * rng.uniform(42, 58))
+            to = within(P[0], right(p, u, hook * rng.uniform(42, 58)), CLUB_MAX[club] - 5)
             add("tee", club, to, "unknown")
             drop = right(along(P, D - 8)[0], u, hook * rng.uniform(16, 22))
             pens.append({"strokes": 2, "kind": "ob", "frm": course.ll(to), "drop": course.ll(drop), "after_shot": 1})
@@ -342,7 +383,7 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
         else:
             r = rng.random()
             off = rng.gauss(0, 11) if r > 0.14 else (-rng.uniform(26, 40) if r < 0.09 else rng.uniform(24, 36))  # hook, slice
-            to = right(p, u, off)
+            to = within(P[0], right(p, u, off), CLUB_MAX[club] - 5)
             lie_after = course.lie(to)
             if lie_after == "water":
                 to = right(p, u, off * 0.3)
@@ -355,7 +396,11 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
         R = dist(at, pin)
         last = left == 1
         # Shots still needed to reach the green with a fair hit, then the spare ones are short-game misses.
-        need = max(1, math.ceil((R - 8) / 175))
+        # A par 3's tee shot can be a wood (up to about 225 m); later shots cover REACH each.
+        tee_reach = 225 if not shots and par == 3 else REACH
+        need = 1 if R - 8 <= tee_reach else 1 + math.ceil((R - 8 - tee_reach) / REACH)
+        if left < need:
+            raise NeedMore
         if last:
             to = near_pin(rng, course, pin, u_end, first_putt_m(rng, putts)) if putts else pin
             lie_after = "green" if putts else "hole"
@@ -366,6 +411,8 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
                 p = toward(at, pin, go)
                 p = (p[0] + rng.gauss(0, 7), p[1] + rng.gauss(0, 7))
                 to = p if dist(p, pin) > 12 and course.lie(p) not in ("green", "water") else miss_green(rng, course, pin, u_end)
+                if dist(at, to) > 185:   # a miss beside the green is out of this shot's reach: short of it instead
+                    to = toward(at, pin, min(go, 180) - 15)
             else:
                 to = miss_green(rng, course, pin, u_end, near=(5, 12))
             lie_after = course.lie(to)
@@ -373,7 +420,12 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
                 lie_after = "rough"
         else:
             go = min(R / need * rng.uniform(0.95, 1.05), 185)
-            p, u = along(P, L - R + go) if R > 200 else (toward(at, pin, go), u_end)
+            if R > 200:   # down the hole's line from where the ball is, never further than the shot
+                p, u = along(P, progress(P, at) + go)
+                if dist(at, p) > go:
+                    p = toward(at, p, go)
+            else:
+                p, u = toward(at, pin, go), u_end
             to = right(p, u, rng.gauss(0, 9))
             lie_after = course.lie(to)
             if lie_after in ("water", "green"):
@@ -398,7 +450,9 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
                 club_for(d, tee=False))
         add(kind, club, to, lie_after)
         left -= 1
-    # The putts.
+    # The putts: from the green only.
+    if putts and (lie != "green" or dist(at, pin) > PUTT_MAX):
+        raise NeedMore
     for k in range(1, putts + 1):
         if k == putts:
             add("putt", "Putter", pin, "hole")
@@ -409,6 +463,7 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
             to = toward(at, pin, R + (nxt if rng.random() < 0.6 else -nxt))
             to = (to[0] + rng.gauss(0, 0.3), to[1] + rng.gauss(0, 0.3))
             add("putt", "Putter", to, "green")
+    check_shots(course, n, shots)
     out = {"shots": shots, "pin": {"at": course.ll(pin), "source": "measured"}}
     if pens:
         out["penalty_list"] = pens
@@ -426,6 +481,16 @@ def play_hole(rng, course: Course, n: int, strokes: int, putts: int, penalty: st
     on = next((s["n"] for s in shots if s["lie_after"] in ("green", "hole")), None)
     out["gir"] = bool(on and on + pen_strokes <= par - 2)
     return out
+
+
+def check_shots(course, n, shots):
+    """No shot longer than its club allows, and putts only from the green."""
+    for s in shots:
+        d = dist(course.m(tuple(s["frm"])), course.m(tuple(s["to"])))
+        if s["kind"] == "putt":
+            assert d <= PUTT_MAX + 1, f"{course.slug} No. {n}: a {d:.0f} m putt"
+        else:
+            assert d <= CLUB_MAX[s["club"]], f"{course.slug} No. {n}: {s['club']} {d:.0f} m"
 
 
 # ---------- the calendar ----------
@@ -516,11 +581,11 @@ def main():
                 strokes, dd = 2, 2 - par
             putts = split_putts(rng, par, dd, 0.05 if s < 16 else 0.0)
             pen = None
-            if not last and dd >= 2 and par >= 4 and n in C.lines and rng.random() < 0.25:
-                pen = "water" if water_near(C, along(C.lines[n], 205)[0], 90) else "ob" if dd >= 3 or rng.random() < 0.25 else None
+            if not last and dd >= 2 and par >= 4 and n in C.lines and rng.random() < 0.18:
+                pen = "water" if reachable_water(C, C.lines[n], along(C.lines[n], 205)[0], 230) else "ob" if dd >= 3 or rng.random() < 0.25 else None
             if n not in C.lines:
                 pen = None
-            elif not last and dd == 1 and par >= 4 and rng.random() < 0.06 and water_near(C, along(C.lines[n], 205)[0], 90):
+            elif not last and dd == 1 and par >= 4 and rng.random() < 0.06 and reachable_water(C, C.lines[n], along(C.lines[n], 205)[0], 230):
                 pen = "water"
             # Every hole needs one full shot at least, and a hole-out from off the green has no putts.
             pen_s = {"water": 1, "ob": 2}.get(pen, 0)
@@ -531,10 +596,25 @@ def main():
             h = {"number": n, "par": par, "strokes": strokes, "putts": putts}
             if pen_s:
                 h["penalties"] = pen_s
-            play = play_hole(rng, C, n, strokes, putts, pen)
+            # A score too low for the hole's length (or a penalty that leaves no shot to reach the
+            # green) takes a putt off first (a chip and one putt), then adds a stroke.
+            while True:
+                try:
+                    play = play_hole(rng, C, n, strokes, putts, pen)
+                    break
+                except NeedMore:
+                    if putts > 1:
+                        putts -= 1
+                    else:
+                        strokes += 1
+            h["strokes"], h["putts"] = strokes, putts
             if play:
                 h.update(play)
             holes.append(h)
+        if last:   # the featured holes must stay the ones whose 3D inputs are bundled
+            vs = {h["number"]: h["strokes"] - h["par"] for h in holes}
+            assert min(vs, key=vs.get) == LAST_BEST and sorted(vs.values()).count(vs[LAST_BEST]) == 1, vs
+            assert max(vs, key=vs.get) == LAST_WORST and sorted(vs.values()).count(vs[LAST_WORST]) == 1, vs
         gross = sum(h["strokes"] for h in holes)
         diff = (113 / m["slope"]) * (gross - m["rating"])
         diffs.append(diff)

@@ -310,5 +310,5 @@ export async function open(fig, { autoplay = false } = {}) {
   })());
 }
 
-// A theme switch while a hole is open: reopen it with the other palette, resting.
-dark.addEventListener('change', () => { if (active) { const f = active.fig; close(); open(f, { autoplay: false }); } });
+// A theme switch while a hole is open: golf.js closes it, repaints the overviews in the other
+// palette and reopens it, resting (one renderer: painting and an open hole can't overlap).

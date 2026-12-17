@@ -11,7 +11,8 @@
 // at 390 and 1280 px, light and dark, once painted (holes-<width>-<theme>.png).
 // Also (review of part 2): opened on an earlier round (?round=), the home holes aren't painted
 // while they're out of the page, and come back painted at full size; with rounds.js loaded, a
-// theme switch repaints each home hole once; a hole open live stays live through a theme switch;
+// theme switch repaints each home hole once; a hole open live stays live through a theme switch
+// and every hole is repainted in the new palette;
 // a tap while the overviews paint starts its flyover (layout-check found it closed by a paint).
 // Loads emulate reduced motion except one (the fade path). Save-Data isn't emulated (golf.js's
 // frugal path skips painting before it starts: the sketch until a tap).
@@ -98,8 +99,12 @@ const waitFor = async (tab, expr, ms) => { for (const t0 = Date.now(); Date.now(
     await tab.ev(`(() => { const f = (${FIGS})[0]; f.scrollIntoView({ block: 'center' }); return 1; })()`);
     const live = await waitFor(tab, `(${FIGS})[0].classList.contains('live')`, 30000) || (await tab.ev(`(() => { (${FIGS})[0].querySelector('.go3d').click(); return 1; })()`), await waitFor(tab, `(${FIGS})[0].classList.contains('live')`, 30000));
     await media(tab, 'dark');
-    await sleep(4000);
+    // the live hole is closed, every overview repainted in the dark palette (the other holes too:
+    // 2026-12-16, they kept the light one while a hole was live), then the hole reopens, resting
+    const back = await waitFor(tab, `(${FIGS})[0].classList.contains('live') && (${FIGS}).every(f => (f.dataset.painted || '').startsWith('d'))`, 60000);
+    const painted = await tab.ev(`(${FIGS}).map(f => (f.classList.contains('live') ? 'live ' : '') + (f.dataset.painted || '-'))`);
     check('a hole open live stays live through a theme switch', live && await tab.ev(`(${FIGS})[0].classList.contains('live')`), `live before: ${live}`);
+    check('...and every hole\'s overview is repainted in the new palette', back, JSON.stringify(painted));
     await media(tab, 'light');
 
     // A tap while the overviews are still being painted: the flyover starts (a paint would close it).

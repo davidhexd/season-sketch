@@ -87,20 +87,23 @@ if (svg) {
 // A hole rendered without a still (.past: every round's since 2026-12-16, the featured round's too)
 // shows its pencil sketch first; its 3D overview is painted here (hole3d.js still()) once the page
 // is quiet, before the hole most in view opens live. No WebGL, or Save-Data: the sketch stays.
-let viewer = null, gl = null;
+let viewer = null, mod = null, gl = null;
+const scheme = matchMedia('(prefers-color-scheme: dark)');
 const hasGL = () => gl ??= (() => {
   try { const c = document.createElement('canvas'), x = c.getContext('webgl2') || c.getContext('webgl'); x?.getExtension('WEBGL_lose_context')?.loseContext(); return !!x && 'DecompressionStream' in window; } catch { return false; }
 })();
 const figs = [...document.querySelectorAll('.holecard[data-hole]')];
 const no3d = () => { for (const f of figs) f.classList.add('no3d'); };
-const load = () => hasGL() ? (viewer ??= import(document.body.dataset.hole3d)) : Promise.reject(new Error('no WebGL'));
+const load = () => hasGL() ? (viewer ??= import(document.body.dataset.hole3d).then(m => (mod = m))) : Promise.reject(new Error('no WebGL'));
 let want = null;   // the hole waiting to open live once the page is quiet (below)
 const net = navigator.connection, frugal = !!(net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || '')));
 // Opening a hole waits for the overview being painted (one renderer: a paint would close it), and
 // no paint starts while an open is pending (below); a failed open lets the held-back holes paint.
+// A hole that opened in the palette from before a theme switch (the switch came while it loaded) is
+// rethemed once open (retheme(), below).
 let opening = 0;
-const start = (fig, opts) => { opening++; return painting.then(load).then(m => m.open(fig, opts)).catch(err => { if (!hasGL()) no3d(); else { fig.classList.add('no3d'); console.error(err); } })
-  .finally(() => { opening--; if (!opening && !anyLive()) paintPast(); }); };
+const start = (fig, opts) => { opening++; const was = scheme.matches; return painting.then(load).then(m => m.open(fig, opts)).catch(err => { if (!hasGL()) no3d(); else { fig.classList.add('no3d'); console.error(err); } })
+  .finally(() => { opening--; if (scheme.matches !== was && !opening && fig.classList.contains('live')) retheme(); else if (!opening && !anyLive()) paintPast(); }); };
 const warm = (fig, build) => load().then(m => m.prepare(fig, { build, quiet: () => new Promise(ok => whenQuiet(ok)) })).catch(() => { if (!hasGL()) no3d(); });
 const bindHole = fig => {
   fig.dataset.bound = '1';   // (rounds.js binds the holes it puts in the page unless already bound)
@@ -138,7 +141,7 @@ const hurry = () => { urgent = true; for (const go of [...waiting]) go(); };
 // it held back are painted when it closes, golf3d:closed). A hole that can't be painted keeps
 // its sketch. still(): whether the round asking is still shown.
 const pastFigs = figs.filter(f => f.classList.contains('past'));
-const paintKey = f => `${matchMedia('(prefers-color-scheme: dark)').matches ? 'd' : 'l'}${Math.round(f.querySelector('.shot3d').clientWidth / 40)}`;
+const paintKey = f => `${scheme.matches ? 'd' : 'l'}${Math.round(f.querySelector('.shot3d').clientWidth / 40)}`;
 const anyLive = () => !!document.querySelector('.holecard.live');
 const paintable = f => f.isConnected && f.querySelector('.shot3d').clientWidth > 0 && !f.classList.contains('no3d');
 let painting = Promise.resolve();
@@ -167,10 +170,20 @@ const paintNow = async (list, still) => {
 };
 const paintHoles = (list, still = () => true) => (painting = painting.then(() => paintNow(list, still)).catch(e => console.warn('golf: 3D paint failed', e)));
 const paintPast = () => paintHoles(pastFigs);
-if (pastFigs.length) {
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => paintPast());
-  document.addEventListener('golf3d:closed', () => paintPast());   // the holes a live one held back
+if (pastFigs.length) document.addEventListener('golf3d:closed', () => paintPast());   // the holes a live one held back
+// A theme switch (2026-12-16, David: "The hole previews don't adapt to dark mode"): every painted
+// overview is repainted in the other palette, and a hole open live reopens in it, resting. Painting
+// shares the renderer and waits while a hole is live, so the live hole is closed first and reopened
+// once the paints are done. (Before, hole3d.js reopened it at once and the repaint waited for it to
+// close: the other hole kept its old-palette overview until the live one was scrolled far away.)
+// rounds.js queues its own holes' repaint on the same event; the reopen waits for that too.
+function retheme() {
+  const f = document.querySelector('.holecard.live');
+  if (f) mod?.close();
+  paintPast();
+  if (f) setTimeout(() => painting.then(() => { if (f.isConnected && !anyLive() && !opening) start(f); }));   // after every listener
 }
+scheme.addEventListener('change', retheme);
 if (!frugal && figs.length && 'IntersectionObserver' in window) {
   const begin = async () => {
     await paintPast();   // the sketch-first holes' overviews first: painting closes a live hole

@@ -2,9 +2,9 @@
 
 Make a "hand-drawn" page of your own golf season, on your own computer: a pencil scorecard, stat tiles, the year at a glance, and 3D flyovers of your best and worst holes.
 
-An example page: https://golf.daviddhe.com/
+An example page, live at [golf.daviddhe.com](https://golf.daviddhe.com/):
 
-<img src="docs/screenshot-light.png" alt="A Season Sketch page: a pencil scorecard on green card stock" width="300"> <img src="docs/screenshot-dark.png" alt="The same page in dark mode" width="300">
+<a href="https://golf.daviddhe.com/"><img src="docs/screenshot.webp" alt="An example Season Sketch page (opens the live site)" width="830"></a>
 
 ## Setup
 

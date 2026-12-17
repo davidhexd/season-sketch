@@ -37,10 +37,9 @@ if ! grep -q '"name":"The champion"' $pro || grep -q '"source":"garmin"\|"source
   echo "check-clean: the Pebble Beach sample isn't the unnamed, reconstructed and credited round" >&2; bad=1
 fi
 # Images: only these. The engine's sky sprites and paper tiles (generated: make-sky.mjs, make-paper.mjs) and the sample courses' NAIP imagery (public domain),
-# and the README's two screenshots, which show the author's live page by his choice. Any other
+# and the README's screenshot, which shows the author's live page by his choice. Any other
 # image could be a personal one, so it fails until it's added here on purpose.
-allowed_imgs='docs/screenshot-dark.png
-docs/screenshot-light.png
+allowed_imgs='docs/screenshot.webp
 engine/assets/paper-dark.webp
 engine/assets/paper-light.webp
 engine/assets/sky-dark.webp

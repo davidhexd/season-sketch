@@ -147,6 +147,7 @@ import GLYPHS from './ems-glyphs.js';
 
     function set(v) {
       curL.replaceChildren(); oldL.replaceChildren(); rubs.replaceChildren(); smudges.replaceChildren(); crumbs.replaceChildren();
+      oldL.removeAttribute('opacity');
       state.value = v; state.slots = layout(v); state.groups = {};
       drawLabels(state.slots);
       for (const s of state.slots) state.groups[s.k] = drawDigits(s, curL);
@@ -211,11 +212,14 @@ import GLYPHS from './ems-glyphs.js';
       if (!plan) return;
       const P = plan;
       let tip = null, f = 0, alpha = 0;
+      // Smudges, crumbs and the strokes the eraser missed fade out together after the rewrite,
+      // done before P.end clears them, so nothing vanishes in one frame.
+      const fade = 1 - clamp((t - P.writeEnd) / .9);
+      oldL.setAttribute('opacity', ease(fade).toFixed(3));
       for (const e of P.erases) {
         const p = clamp((t - e.s0) / (e.s1 - e.s0));
         e.rub.setAttribute('stroke-dashoffset', e.len * (1 - p));
         // Smudge builds while rubbing and fades out after the rewrite.
-        const fade = 1 - clamp((t - P.writeEnd) / .9);
         e.smd.setAttribute('opacity', (.1 * ease(p) * fade).toFixed(3));
         e.cr.forEach((c, k) => c.setAttribute('opacity', (p > .3 + k * .2 ? .65 * fade : 0).toFixed(2)));
         if (p > 0 && p < 1) { tip = e.rub.getPointAtLength(e.len * p); f = 1; alpha = 1; }

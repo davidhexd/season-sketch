@@ -12,7 +12,8 @@ import { boxes } from './mp4.mjs';
 export const OG_IMAGE = 'og-light-1200x630.jpg', OG_VIDEO = 'flyover-light-600.mp4';
 export const previewOnly = name => name === OG_IMAGE || name === OG_VIDEO;
 
-export const title = g => S.title((g?.player?.name || 'My').split(' ')[0]);
+// The name the heading uses (build-page.mjs first): player.short, else the first word of the name.
+export const title = g => S.title(g?.player?.short || (g?.player?.name || 'My').split(' ')[0]);
 
 const MAX = 120;
 const toPar = d => d === 0 ? 'E' : d > 0 ? `+${d}` : `${d}`;

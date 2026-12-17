@@ -149,11 +149,14 @@ def cmd_build(a) -> int:
     n = len(golf.get("rounds", []))
     out = Path(a.out or s.get("out") or "out")
     shots = any(r.get("shots") for r in golf.get("rounds", []))
-    three_d = ("3D for the last round's best and worst holes" if shots and not a.no_3d
-               else "2D sketches only (--no-3d)" if a.no_3d
-               else "no 3D: no round has shot GPS")
+    need = engine.missing_3d() if shots and not a.no_3d else None
+    three_d = ("2D sketches only (--no-3d)" if a.no_3d
+               else "no 3D: no round has shot GPS" if not shots
+               else f"3D holes skipped (optional): for them, {need}. Drawing 2D sketches" if need
+               else "3D for the last round's best and worst holes")
     _say(f"building {out}/ from {n} round{'s' if n != 1 else ''}; {three_d}")
-    rc = engine.build(golf, out, site=s.get("site"), render3d=not a.no_3d and shots)
+    rc = engine.build(golf, out, site=s.get("site"), render3d=not a.no_3d and shots and not need,
+                      verbose=a.verbose)
     if rc != 0:
         return rc
     if a.open:
@@ -230,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--config", metavar="FILE", help="a JSON file with page settings (player, site, out) kept outside the rounds file")
     s.add_argument("--no-3d", action="store_true", help="2D sketches only: faster, and no Chrome needed")
     s.add_argument("--open", action="store_true", help="then serve the page on 127.0.0.1 and open it in your browser")
+    s.add_argument("--verbose", action="store_true", help="also print the engine's timings and file sizes")
     s.set_defaults(fn=cmd_build)
 
     s = sub.add_parser("open", prog=f"{_prog()} open", help="serve ./out and open it",

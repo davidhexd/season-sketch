@@ -48,7 +48,7 @@ You can also skip the agent and write `rounds.json` yourself, starting from an e
 
 The build checks `rounds.json` first and lists every problem before it builds anything. It writes your page to `out/` as a folder of static files; `./season-sketch open` shows it again later. Run the build again when you have new rounds.
 
-To see a sample page first, run `./season-sketch build engine/fixture/pebble-beach.json --open`.
+To see a sample page first, run `./season-sketch build engine/fixture/pebble-beach.json --open`. It's the one with 3D holes: the examples above use a made-up course, so their holes are 2D sketches.
 
 ## What you get
 

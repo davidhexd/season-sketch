@@ -41,7 +41,7 @@ class Format2MapperTest(unittest.TestCase):
 
     def test_scores_example(self):
         g = mapped(example("rounds-scores.json"))
-        front, back = g["rounds"]
+        front, back, full = g["rounds"]
         self.assertEqual(front["source"], "golfpad")
         self.assertEqual(len(front["holes"]), 9)
         # A back nine: 18 entries, the front unscored; the picked-up hole is unscored too.
@@ -59,6 +59,10 @@ class Format2MapperTest(unittest.TestCase):
         holes = g["courses"]["example"]["holes"]
         self.assertEqual(len(holes), 18)
         self.assertEqual(holes[9], {"par": 4, "handicap": 8})
+        # The last round, the one the page features, is a full 18.
+        self.assertEqual(len(full["holes"]), 18)
+        self.assertNotIn("partial", full)
+        self.assertEqual(sum(h["strokes"] for h in full["holes"]), 86)
 
     def test_back_nine_needs_front_pars(self):
         d = example("rounds-scores.json")

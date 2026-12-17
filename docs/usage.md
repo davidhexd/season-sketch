@@ -4,7 +4,7 @@ Interfaces may change before 1.0.
 
 ## Install
 
-From a clone, `npm install` installs the engine's npm packages (about 40 MB) into `~/.local/share/season-sketch` (`SEASON_SKETCH_HOME` moves it). It checks Node 22+ and Python 3.10+, and says which of the optional 3D tools are missing. A build installs the packages itself if you skip this step.
+From a clone, `npm install` installs the engine's npm packages (about 40 MB) into `~/.local/share/season-sketch` (`SEASON_SKETCH_HOME` moves it). It checks Node 22+ and Python 3.10+ first (and says how to get them), and says which of the optional 3D tools are missing. If the download fails, it names the npm log and says to check your network or proxy. A build installs the packages itself if you skip this step.
 
 ## Commands
 
@@ -27,6 +27,7 @@ From a clone, `npm install` installs the engine's npm packages (about 40 MB) int
 | `--open` | then serves the page on 127.0.0.1 and opens it (a page opened straight from disk shows only its static drawing) |
 | `--out DIR` | writes somewhere other than `./out` |
 | `--no-3d` | 2D sketches only: faster, and no Chrome needed |
+| `--verbose` | also prints the engine's step timings and file sizes |
 | `--config FILE` | page settings (`player`, `site`, `out`) kept in a separate file; they can also sit in `rounds.json` ([rounds.md](rounds.md)) |
 
 Before building, it checks a rounds.json against [the schema](../schema/rounds.schema.json) and rules R1–R9. Every problem is reported at once with its path, for example `/rounds/0/holes/3/strokes: expected a whole number, got "five" [type]`, and nothing is built until they're fixed. A round that's skipped is named, with the reason. See [rounds.md](rounds.md).
@@ -50,7 +51,7 @@ The last round's best and worst holes are rendered in 3D when the round has shot
 - macOS: `brew install libavif webp`
 - Debian/Ubuntu: `apt install chromium libavif-bin webp`
 
-Without them, or with `--no-3d`, those holes are 2D sketches. Earlier rounds keep their 2D sketches.
+Without them, or with `--no-3d`, those holes are 2D sketches, and the build says which tools to install. Earlier rounds keep their 2D sketches. The examples in `examples/` use a made-up course, so they draw 2D sketches even with the tools installed; the sample (`engine/fixture/pebble-beach.json`, a real course) shows 3D.
 
 ## What a page reveals
 

@@ -13,7 +13,7 @@ Errors block the build. Warnings and skipped rounds don't; the build lists them 
 **Examples:**
 - [examples/rounds.json](../examples/rounds.json): the shortest file, scores only.
 - [examples/rounds.example.json](../examples/rounds.example.json): a format-1 file with more fields.
-- [examples/rounds-scores.json](../examples/rounds-scores.json): scores only from two apps, a back nine, a picked-up hole and a date-only round.
+- [examples/rounds-scores.json](../examples/rounds-scores.json): scores only from two apps, a back nine, a picked-up hole, a date-only round, and a full 18 last (the round the page features).
 - [examples/rounds-shots.json](../examples/rounds-shots.json): shots, putts, a penalty drop, a pin, tee ratings, a UTC time with its time zone, and metres.
 
 ## Format 2

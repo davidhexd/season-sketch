@@ -275,9 +275,11 @@ const tileList = tilesBy[year.year];
 const baseCells = c => tileList.reduce((a, t) => a + (t[3]?.wide ? (c === 3 ? 3 : 2) : 1), 0);
 const spanFor = c => (c - baseCells(c) % c) % c;   // how many ordinary tiles must be double-width
 // On phones two to four double-width tiles (as before the Rounds tile left:
-// the phone tiles stay as roomy): fewer than two get three more, which still fill whole rows.
-const span3 = (() => { let n = spanFor(3); while (n < 2) n += 3; return n; })();
+// the phone tiles stay as roomy): fewer than two get three more, which still fill whole rows,
+// but only while each double-width tile keeps a single-width one to share its row. With few tiles
+// (a short example file), three more would leave each alone with an empty cell beside it.
 const ordinal = []; tileList.forEach((t, i) => { if (!t[3]?.wide) ordinal.push(i); });
+const span3 = (() => { let n = spanFor(3); while (n < 2 && n + 3 <= ordinal.length - (n + 3)) n += 3; return n; })();
 const spanClass = i => { const k = ordinal.indexOf(i); return k < 0 ? ' wide' : (k < span3 ? ' w3' : '') + (k < spanFor(5) ? ' w5' : ''); };
 const tilesHtml = Y => tilesBy[Y].map(([lab, svg, mc, o], i) => `<figure class="tile${spanClass(i)}${o.empty ? ' empty' : ''}" data-slot="${o.key}" style="--mc: var(--m-${mc || 'blue'})"><figcaption class="printed-label">${esc(lab)}</figcaption>${svg}</figure>`).join('');
 // The ring's legend only in a year with a ringed round (a new best against all history); a year

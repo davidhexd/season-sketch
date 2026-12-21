@@ -20,10 +20,13 @@ Rules (see docs/tasks/2026-12-13-1218-golf-garmin-data.md):
   each unscored one. Fewer scored holes: dropped.
 - A round Garmin re-saved later (endTime more than RESAVED_HOURS after its
   start; it records the save time) ends at its start plus the median length
-  of the golfer's other rounds of that many holes, for settling, end and lastRound.
+  of the golfer's other rounds of that many holes, for its end and lastRound.
 - Strokes, putts and penalties come from the scorecard as the golfer logged them.
-- Rounds in progress, or that ended less than SETTLE_HOURS ago, are skipped:
-  live shot GPS is never published mid-round.
+- Rounds in progress (Garmin's roundInProgress on the summary, or inProgress
+  on the scorecard) are skipped: live shot GPS is never published mid-round.
+  A finished round is published on the next run, with no wait
+  (2026-12-21); a later edit or re-save is picked up because the pull fetches
+  recent and changed rounds again.
 - Every round keeps its shots (the past-rounds picker renders their best and
   worst holes; the published golf.json carries only the featured round's,
   build-page.mjs). Positions must be on the course: within
@@ -70,7 +73,6 @@ HOLE_LINE_NEAR_M = 600  # a hole counts as mapped if an OSM hole line is this cl
 OSM_HOLE_M = 250    # with cached OSM: max distance from the nearest hole line
 LATE_GAP_M = 30     # a shot starting this far from where the last one ended on the green was logged late
 LATE_TEE_M = 400    # ... and is the next hole's tee shot if that hole's first shot starts within this
-SETTLE_HOURS = 2    # skip rounds that ended this recently (or are in progress)
 RESAVED_HOURS = 8   # an endTime this long after the start is a later re-save, not the round's end
 TYPICAL_HOURS = {18: 4.5, 9: 2.25}   # round length when the golfer's own rounds can't tell (see typical_hours)
 
@@ -306,8 +308,6 @@ def map_round(sid, summ: dict, d: dict, clubs: dict, now_ts: float, dropped: dic
     resaved = bool(end_ts and start_ts and end_ts - start_ts > RESAVED_HOURS * 3600)
     if resaved:   # Garmin recorded the re-save, not the round's end
         end_ts = start_ts + round((typical or TYPICAL_HOURS).get(n_holes, TYPICAL_HOURS[18] * n_holes / 18) * 3600)
-    if (end_ts or start_ts or 0) > now_ts - SETTLE_HOURS * 3600 or (not end_ts and (start_ts or 0) > now_ts - 8 * 3600):
-        raise Skip("settling")
 
     short = short_name(cs["name"])
     aliases = load_aliases()

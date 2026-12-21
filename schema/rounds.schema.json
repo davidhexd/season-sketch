@@ -248,7 +248,7 @@
         },
         "end": {
           "$ref": "#/$defs/when",
-          "description": "Optional. When it finished. Rounds that finished less than 2 hours ago are skipped (still in progress)."
+          "description": "Optional. When it finished. A complete round is drawn however recently it finished; a round still being played has status in_progress."
         },
         "time_zone": {
           "type": "string",

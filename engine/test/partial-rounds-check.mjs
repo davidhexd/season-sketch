@@ -44,11 +44,23 @@ run("few", range(1, 6))
 run("none", [])
 run("resaved", range(1, 19), end="2026-12-09T21:13:52.000Z", fend="2026-12-09T13:13:52-08:00")
 run("hcp", range(1, 19), hcp="031305110117091507041406120218101608", tee_hcp="051101150903170713061202161004180814")
-s, d = card(range(1, 19), start="2026-12-14T19:00:00.000Z", end="2026-12-15T05:00:00.000Z")
+# No settle wait (2026-12-21): a round that ended 10 minutes ago maps at once; one in progress never does.
+s, d = card(range(1, 19), start="2026-12-14T18:30:00.000Z", end="2026-12-14T22:50:00.000Z", fstart="2026-12-14T10:30:00-08:00", fend="2026-12-14T14:50:00-08:00")
 try:
-    m.map_round(1, s, d, {}, m.utc_epoch("2026-12-14T23:00:00Z"), {}, {18: 4.6}); out["settle"] = "mapped"
+    m.map_round(1, s, d, {}, m.utc_epoch("2026-12-14T23:00:00Z"), {}, {18: 4.6}); out["fresh"] = "mapped"
 except m.Skip as e:
-    out["settle"] = str(e)
+    out["fresh"] = str(e)
+s, d = card(range(1, 19), start="2026-12-14T19:00:00.000Z", end="2026-12-15T05:00:00.000Z", fstart="2026-12-14T11:00:00-08:00", fend="2026-12-14T21:00:00-08:00")
+try:
+    r, _, _ = m.map_round(1, s, d, {}, m.utc_epoch("2026-12-14T23:00:00Z"), {}, {18: 4.6}); out["fresh_resaved"] = r["end"]
+except m.Skip as e:
+    out["fresh_resaved"] = str(e)
+s, d = card(range(1, 19), start="2026-12-14T18:30:00.000Z", end="2026-12-14T22:50:00.000Z", fstart="2026-12-14T10:30:00-08:00", fend="2026-12-14T14:50:00-08:00")
+d["scorecardDetails"][0]["scorecard"]["inProgress"] = True
+try:
+    m.map_round(1, s, d, {}, m.utc_epoch("2026-12-14T23:00:00Z"), {}, {18: 4.6}); out["live"] = "mapped"
+except m.Skip as e:
+    out["live"] = str(e)
 # The featured round: the newest whose best or worst hole has shots.
 course = {"holes": [{"par": int(c), "handicap": i + 1} for i, c in enumerate(PARS)]}
 rnd = {"holes": [{"strokes": int(c)} for c in PARS], "shots": []}
@@ -72,7 +84,9 @@ check('none scored: dropped', M.none.skip === 'incomplete');
 check('a re-saved round ends at start + its typical length', M.resaved.r?.end === '2026-11-18T16:23:21-08:00', M.resaved.r?.end);
 check('a normal round keeps its own end', M.full.r?.end === '2026-11-18T16:30:00-08:00', M.full.r?.end);
 check("the scorecard's stroke index wins over a same-named tee's", M.hcp.c?.holes[0].handicap === 3);
-check('a re-saved round started today still settles from its derived end', M.settle === 'settling', M.settle);
+check('a round that ended 10 minutes ago is mapped at once (no settle wait)', M.fresh === 'mapped', M.fresh);
+check('a re-saved round started today is mapped, ending at its derived end', M.fresh_resaved === '2026-12-14T15:36:00-08:00', M.fresh_resaved);
+check('a round in progress is never mapped', M.live === 'in_progress', M.live);
 check('featured: a round without shots is not chosen', M.feat_none === false);
 check('featured: shots only on another hole are not enough', M.feat_other === false);
 check('featured: shots on the worst hole are', M.feat_worst === true);

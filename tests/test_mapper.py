@@ -45,13 +45,14 @@ class MapperTest(unittest.TestCase):
             rnd("2026-05-01T08:00:00-07:00", [5] * 9, status="simulator"),
             rnd("2026-05-02T08:00:00-07:00", [5, 5, 5, 5, 5, None, None, None, None]),
             rnd("2026-05-03T08:00:00-07:00", [5, 5, None, None, None, None, None, None, None]),
-            rnd("2026-11-30T23:30:00+00:00", [5] * 9),  # settling
+            rnd("2026-11-30T23:30:00+00:00", [5] * 9, status="in_progress"),
+            rnd("2026-11-30T23:50:00+00:00", [5] * 9),  # finished 10 minutes before NOW: drawn
             rnd("2026-05-04T08:00:00-07:00", [5] * 9),
         ])
-        self.assertEqual([r["id"] for r in g["rounds"]], ["2026-05-02-example", "2026-05-04-example"])
+        self.assertEqual([r["id"] for r in g["rounds"]], ["2026-05-02-example", "2026-05-04-example", "2026-11-30-example"])
         self.assertTrue(g["rounds"][0]["partial"])
         self.assertIsNone(g["rounds"][0]["holes"][5])
-        self.assertEqual(g["_dropped"], {"simulator": 1, "too few holes": 1, "settling": 1})
+        self.assertEqual(g["_dropped"], {"simulator": 1, "too few holes": 1, "in_progress": 1})
 
     def test_shots_and_bounds(self):
         near, far = (37.7001, -122.4001), (37.9, -122.4)

@@ -56,7 +56,7 @@ Without them, or with `--no-3d`, those holes are 2D sketches, and the build says
 ## What a page reveals
 
 - **Shown:** your name, course names, round dates and tee times, scores, and the GPS positions of the last round's shots on its best and worst holes.
-- **Left out:** rounds in progress, or finished less than 2 hours ago; and shot points more than 2.5 km from the course.
+- **Left out:** rounds in progress; and shot points more than 2.5 km from the course. A finished round is drawn on the next build, with no wait.
 - **Your data:** Season Sketch never receives your sign-in or your rounds. Your coding agent's provider sees what the agent reads, as with any agent task.
 - **Network:** the first build downloads the engine's npm packages from the npm registry. After that, the only network calls are to your data source and, for 3D holes, to the public map, elevation and imagery services named in the page footer.
 

@@ -57,7 +57,6 @@ Errors block the build. Warnings and skipped rounds don't; the build lists them 
    - A shot whose `[lon, lat]` reading lies nearer the course than its `[lat, lon]` reading is probably swapped (a warning).
 9. **R9.** Rounds that won't be drawn aren't errors. They're listed as skipped, with the reason:
    - the status isn't `complete`;
-   - the round finished less than 2 hours ago;
    - fewer than half its holes are scored. A front or back nine counts as 9 holes.
 
 ## What the page uses
@@ -103,7 +102,7 @@ _Generated from [schema/rounds.schema.json](../schema/rounds.schema.json) by `to
 | `provider` | text | no | The app the round came from, lower case. (default `"manual"`) |
 | `device` | text | no | Optional device or sensor, for attribution. (≤ 60 characters) |
 | `start` | date or date-time | yes | When the round started (tee time). Required. |
-| `end` | date or date-time | no | Optional. When it finished. Rounds that finished less than 2 hours ago are skipped (still in progress). |
+| `end` | date or date-time | no | Optional. When it finished. A complete round is drawn however recently it finished; a round still being played has status in_progress. |
 | `time_zone` | text | no | Optional IANA time zone of the course. Needed only when start is in UTC (Z). |
 | `status` | `"complete"`, `"incomplete"`, `"in_progress"`, `"simulator"` | no | Only complete rounds are drawn. Use simulator for indoor or simulator rounds, incomplete for rounds the app marks abandoned. (default `"complete"`) |
 | `course` | text or object | yes | The course: an object, or just its name once another round at the same course gives its location. |

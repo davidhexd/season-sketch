@@ -107,6 +107,18 @@ class MessagesTest(unittest.TestCase):
                          {("/rounds/0/holes/0/strokes", "R5"), ("/rounds/0/holes/0/shots/1/to", "R8")})
         self.assertEqual([(s["path"], s["rule"]) for s in r["skipped"]], [("/rounds/0", "R9")])
 
+    def test_just_finished_round_is_drawn(self):
+        """No settle wait (2026-12-21): a complete round that ended minutes ago is not skipped."""
+        d = json.loads((ROOT / "examples/rounds.json").read_text())
+        r0 = d["rounds"][0]
+        r0["start"], r0["end"] = "2026-11-30T19:00:00Z", "2026-11-30T23:50:00Z"
+        r0.pop("time_zone", None)
+        r = check(d, now=NOW)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(r["skipped"], [])
+        r0["status"] = "in_progress"
+        self.assertEqual([s["path"] for s in check(d, now=NOW)["skipped"]], ["/rounds/0"])
+
     def test_size_limit(self):
         d = json.loads((ROOT / "examples/rounds.json").read_text())
         self.assertEqual([e["rule"] for e in check(d, size=6 * 1024 * 1024, now=NOW)["errors"]], ["R6"])

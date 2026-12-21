@@ -2,9 +2,8 @@
 
 Used by every provider that returns normalised rounds (the rounds-file provider today; the Garmin
 export and CSV providers later). Rules shared with the Garmin mapper:
-- only complete rounds; simulator, incomplete and in-progress rounds are skipped;
-- rounds that ended (or, without an end, started) less than SETTLE_HOURS ago are skipped, so a
-  round in progress is never published;
+- only complete rounds; simulator, incomplete and in-progress rounds are skipped (by status, not
+  by time: a complete round is drawn on the next run, however recently it ended);
 - a round with every hole scored keeps them all; one with at least half its holes scored is a
   partial round (null for each unscored hole); fewer: dropped. A front or back nine counts as 9;
 - shot points more than SHOT_BOUNDS_KM from the course (or, without a location, the round's
@@ -26,13 +25,12 @@ from __future__ import annotations
 import math
 import statistics
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Iterable
 
 from .holes import drawn_holes, missing_pars, short_name, slugify, span  # noqa: F401 (slugify, short_name re-exported)
 from .model import Handicap, Player, Round
 
-SETTLE_HOURS = 2
 SHOT_BOUNDS_KM = 2.5
 YARD_M = 0.9144
 
@@ -169,9 +167,6 @@ def map_rounds(rounds: Iterable[Round], player: Player | None = None, handicap: 
         try:
             if r.status != "complete":
                 skip(r, r.status, f"status is {r.status}; only complete rounds are drawn")
-                continue
-            if now - _when(r.end or r.start) < timedelta(hours=SETTLE_HOURS):
-                skip(r, "settling", f"finished less than {SETTLE_HOURS} hours ago (or not yet)")
                 continue
             numbers = [h.number for h in r.holes]
             if not numbers:

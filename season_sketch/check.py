@@ -15,7 +15,7 @@ The rules (docs/rounds.md lists them; each problem names its rule):
   R8 coordinates are degrees (out of range is a schema error); a shot whose [lon, lat] reading lies
      nearer the course than its [lat, lon] reading is probably swapped (a warning).
   R9 rounds that won't be drawn aren't errors: they're listed in "skipped" with the reason
-     (status not complete, finished less than 2 hours ago, fewer than half the holes scored).
+     (status not complete, fewer than half the holes scored).
 
 Every independent part is checked even when another fails; a rule whose input is broken is skipped.
 """
@@ -30,7 +30,6 @@ from .schema import Validator, pointer
 MAX_BYTES = 5 * 1024 * 1024
 MAX_SHOTS = 400
 SHOT_BOUNDS_KM = 2.5
-SETTLE_HOURS = 2
 EARLIEST = date(1990, 1, 1)
 
 
@@ -85,12 +84,6 @@ def skip_reason(r: dict, numbers: list[int], now: datetime) -> str | None:
     status = r.get("status", "complete")
     if status != "complete":
         return f"status is {status}; only complete rounds are drawn"
-    when = r.get("end") or r["start"]
-    t, d = parse_when(when)
-    if t is None:
-        t = datetime(d.year, d.month, d.day, 23, 59, tzinfo=timezone.utc)
-    if now - t < timedelta(hours=SETTLE_HOURS):
-        return f"finished less than {SETTLE_HOURS} hours ago (or not yet)"
     n = 9 if numbers and (max(numbers) <= 9 or min(numbers) >= 10) else 18  # a front or back nine counts as 9
     scored = sum(1 for h in r["holes"] if h.get("strokes") and not h.get("picked_up"))
     if scored * 2 < n:

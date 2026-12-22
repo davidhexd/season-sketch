@@ -224,6 +224,68 @@ def hole_handicaps(cs: dict, sc: dict, n: int, warn=None) -> list[int] | None:
     return None
 
 
+def other_tees(cs: dict, sc: dict) -> list[tuple[str, float, int]]:
+    """The course list's other rated tees for the scorecard's handicapType (Garmin's MEN/WOMEN;
+    the played tee's own type when the scorecard has none; every tee when neither is known):
+    (name, rating, slope), without the tee the scorecard names."""
+    tee, rating, slope = sc.get("teeBox"), sc.get("teeBoxRating"), sc.get("teeBoxSlope")
+    tees = [t for t in cs.get("tees") or [] if t.get("rating") and t.get("slope")]
+    played = lambda t: t.get("name") == tee and float(t["rating"]) == float(rating) and int(t["slope"]) == int(slope)
+    kind = sc.get("handicapType") or next((t.get("handicapType") for t in tees if played(t)), None)
+    return [(t.get("name") or "?", float(t["rating"]), int(t["slope"])) for t in tees
+            if not played(t) and (kind is None or t.get("handicapType") == kind)]
+
+
+# How far apart two derived indexes may be and still agree: a course handicap is a whole number,
+# so a derived index carries up to ~0.5 x 113/slope of rounding each, plus one round's real change.
+INDEX_AGREE = 1.5
+
+
+def index_from_ch(ch: float, par: int, rating: float, slope: int) -> float:
+    """The index behind a course handicap (WHS: CH = index x slope/113 + rating - par)."""
+    return round((ch - (rating - par)) * 113 / slope, 1)
+
+
+def derived_history(rounds: list[dict], current=None) -> list[dict]:
+    """The handicap history from the course handicap Garmin used on each 18-hole round (rounds in
+    date order; pops their "_ch"): the index going into the round, dated the round.
+
+    Garmin can record the course handicap for one tee and the round on another (a tee changed on
+    the watch after the handicap was set), which back-solves to a wrong index (CH 18, set for a
+    70.7/124 tee, recorded on a 73.2/129 one: 14.7 against an index of ~18). A round's index is an
+    outlier when it disagrees (INDEX_AGREE) with both its neighbours, which agree with each other:
+    the previous point and the next round's (for the latest round, Garmin's current index
+    `current`, when known; else the previous point alone). The first point is never one. A real
+    change of level agrees with the round after it, so it stays. An outlier takes the index from the course's other tee
+    of the same handicapType that agrees with the neighbours (the closest), with a warning; with
+    none, the round has no point, with a warning."""
+    pts = [(r, r.pop("_ch")) for r in rounds if "_ch" in r]
+    raw = [index_from_ch(h["ch"], h["par"], h["rating"], h["slope"]) for _, h in pts]
+    history: list[dict] = []
+    prev = None
+    for i, (r, h) in enumerate(pts):
+        nxt = raw[i + 1] if i + 1 < len(pts) else (None if current is None else round(float(current), 1))
+        sides = [v for v in (prev, nxt) if v is not None] if prev is not None else []   # the first point stands
+        off = lambda v: max((abs(v - s) for s in sides), default=0.0)
+        index = raw[i]
+        if sides and min(abs(index - s) for s in sides) > INDEX_AGREE and (len(sides) < 2 or abs(prev - nxt) <= INDEX_AGREE):
+            fits = sorted((off(y), name, y) for name, rating, slope in h["others"]
+                          for y in [index_from_ch(h["ch"], h["par"], rating, slope)] if off(y) <= INDEX_AGREE)
+            near = " and ".join(f"{s:.1f}" for s in sides)
+            if fits:
+                _, name, y = fits[0]
+                warn(h["where"], f"handicap: course handicap {h['ch']} on the {h['tee']!r} tee gives index {index:.1f} "
+                     f"against {near}; it fits the {name!r} tee, so index {y:.1f} from that tee")
+                index = y
+            else:
+                warn(h["where"], f"handicap: course handicap {h['ch']} on the {h['tee']!r} tee gives index {index:.1f} "
+                     f"against {near}, and no other tee fits; no history point")
+                continue
+        history.append({"date": r["start"][:10], "index": index})
+        prev = index
+    return history
+
+
 def typical_hours(summaries: dict) -> dict[int, float]:
     """Median length of the golfer's own real rounds, by holes played (TYPICAL_HOURS without any)."""
     out = dict(TYPICAL_HOURS)
@@ -433,10 +495,12 @@ def map_round(sid, summ: dict, d: dict, clubs: dict, now_ts: float, dropped: dic
         if shots:
             rnd["shots"] = shots
 
-    # Derived handicap index at the time of the round (18-hole rounds only).
+    # The course handicap Garmin used and the tee it names (18-hole rounds only): the index going
+    # into the round is derived from them in build() (derived_history), which checks the two agree.
     ch, rating, slope = sc.get("playerHandicap"), sc.get("teeBoxRating"), sc.get("teeBoxSlope")
     if n_holes == 18 and not partial and ch is not None and rating and slope:
-        rnd["_index"] = round((ch - (rating - sum(pars))) * 113 / slope, 1)
+        rnd["_ch"] = {"ch": ch, "par": sum(pars), "tee": sc.get("teeBox"), "rating": float(rating),
+                      "slope": int(slope), "others": other_tees(cs, sc), "where": where}
     if rating and slope:   # the estimated index before the golfer's Garmin years (providers/arccos/mapper.py estimated_history)
         rnd["_whs"] = {"rating": float(rating), "slope": int(slope)}
     return rnd, course, slug
@@ -722,7 +786,7 @@ def build(arccos: dict | None = None) -> dict:
     # too). The course-renderer reads them; build-page.mjs publishes golf.json with the featured round's only,
     # and past rounds' shots ship only inside their rendered holes.
 
-    history = [{"date": r["start"][:10], "index": r["_index"]} for r in rounds if "_index" in r]
+    history = derived_history(rounds, stats.get("handicap"))
     if arccos_kept:
         # On Arccos rounds' dates without a Garmin-derived point (before the first Garmin round, and
         # any Arccos-only stretch), an index estimated from WHS differentials
@@ -733,7 +797,7 @@ def build(arccos: dict | None = None) -> dict:
             warn("estimated index", f"{bad_tees} round(s) skipped: tee rating or slope out of bounds")
         dropped["estimated_index_bad_tees"] = bad_tees
     for r in rounds:
-        r.pop("_index", None)
+        r.pop("_ch", None)
         r.pop("_whs", None)
         r.pop("_centre", None)
         r.pop("_utc", None)

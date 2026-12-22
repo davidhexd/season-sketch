@@ -344,3 +344,68 @@ class FirstPuttTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GarminHandicapTeeTest(unittest.TestCase):
+    """The Garmin mapper's handicap history when a scorecard's course handicap belongs to another
+    tee than the one it names (CH 18 for Blue, recorded on Black: 14.7 against ~18)."""
+    TEES = [{"handicapType": "MEN", "name": "Black", "rating": 73.2, "slope": 129},
+            {"handicapType": "MEN", "name": "Blue", "rating": 70.7, "slope": 124},
+            {"handicapType": "WOMEN", "name": "Red", "rating": 70.6, "slope": 121}]
+
+    def build(self, rounds, current=18.72):
+        """rounds: (start, tee, course handicap); bogey golf on Test Links (par 72)."""
+        import test_arccos as ta
+        from season_sketch.providers.garmin import mapper as gm
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "raw"
+            (d / "scorecard").mkdir(parents=True)
+            (d / "shots").mkdir()
+            rows = []
+            for sid, (start, tee, ch) in enumerate(rounds, 1):
+                summ, sc, sh = ta.garmin(sid, start, {n: p + 1 for n, p in enumerate(ta.PARS18, 1)}, tee_shots=False)
+                rated = next(x for x in self.TEES if x["name"] == tee)
+                sc["scorecardDetails"][0]["scorecard"].update(
+                    teeBox=tee, playerHandicap=ch, teeBoxRating=rated["rating"], teeBoxSlope=rated["slope"], handicapType="MEN")
+                sc["courseSnapshots"][0]["tees"] = self.TEES
+                rows.append(summ)
+                (d / "scorecard" / f"{sid}.json").write_text(json.dumps(sc))
+                (d / "shots" / f"{sid}.json").write_text(json.dumps(sh))
+            (d / "summary.json").write_text(json.dumps({"scorecardSummaries": rows}))
+            (d / "clubtypes.json").write_text(json.dumps([{"value": 1, "name": "Driver"}]))
+            (d / "clubs.json").write_text(json.dumps([{"id": 1, "clubTypeId": 1}]))
+            (d / "stats.json").write_text(json.dumps({} if current is None else {"handicap": current}))
+            out = ta.build(d, Path(t) / "courses")
+            return out["handicap"], list(gm.WARNINGS)
+
+    def at(self, h, day):
+        return [p["index"] for p in h["history"] if p["date"] == day]
+
+    D1, D2, D3 = (datetime(2026, 11, 25, 17, tzinfo=timezone.utc), datetime(2026, 12, 7, 17, tzinfo=timezone.utc),
+                  datetime(2026, 12, 21, 17, tzinfo=timezone.utc))
+
+    def test_ch_of_another_tee(self):
+        for current in (18.72, None):   # Garmin's index after the round, or the previous point alone
+            with self.subTest(current=current):
+                h, warns = self.build([(self.D1, "Blue", 18), (self.D2, "Black", 18)], current)
+                first, (second,) = self.at(h, "2026-11-25")[0], self.at(h, "2026-12-07")
+                self.assertAlmostEqual(second, first, delta=0.5)          # from the Blue tee, not 14.7
+                self.assertNotEqual(h.get("previous"), 14.7)
+                self.assertTrue(any("'Black' tee gives index 14.7" in w and "fits the 'Blue' tee" in w for w in warns), warns)
+
+    def test_outlier_between_two_rounds(self):
+        # CH 22 is Black's for an ~18 index; recorded on Blue it gives 21.2, between two ~18s
+        h, warns = self.build([(self.D1, "Blue", 18), (self.D2, "Blue", 22), (self.D3, "Blue", 18)])
+        self.assertEqual(self.at(h, "2026-12-07"), [18.2])
+        self.assertTrue(any("fits the 'Black' tee" in w for w in warns), warns)
+
+    def test_no_tee_fits(self):
+        h, warns = self.build([(self.D1, "Blue", 18), (self.D2, "Black", 30)])
+        self.assertEqual(self.at(h, "2026-12-07"), [])
+        self.assertTrue(any("no other tee fits; no history point" in w for w in warns), warns)
+
+    def test_real_change_stays(self):
+        # 13.9 -> 17.6, and Garmin's index after agrees: a change of level, not a wrong tee
+        h, warns = self.build([(self.D1, "Blue", 14), (self.D2, "Blue", 18)], current=18.0)
+        self.assertEqual([p["index"] for p in h["history"]], [13.9, 17.6])
+        self.assertFalse([w for w in warns if "handicap:" in w], warns)
